@@ -196,7 +196,7 @@ Actor lấy từ hiện trạng hoặc từ dòng clarification Status = Answere
 
 Không đưa giải pháp kỹ thuật vào story. Không thêm quy tắc ngoài business-rules.md và các dòng Answered.
 
-Nhóm theo actor. Đánh dấu story cần cho một bản dùng được đầu tiên. Đề xuất đúng 3 story để viết tiêu chí ở bước sau, kèm một câu lý do. Không viết tiêu chí ở bước này.
+Nhóm theo actor. Đánh dấu story cần cho một bản dùng được đầu tiên.
 
 Bảng: ID, Actor, User Story, Giá trị, Câu còn mở, Thuộc bản đầu đề xuất (có/không).
 ```
@@ -205,13 +205,12 @@ Bảng: ID, Actor, User Story, Giá trị, Câu còn mở, Thuộc bản đầu 
 
 - [ ] Mỗi story có actor, việc, và giá trị. Không story nào là một thiết kế kỹ thuật.
 - [ ] Không story nào thực thi một câu còn `Open` như thể đã chốt.
-- [ ] Người ghi vào cuối file đúng 3 ID sẽ viết tiêu chí, rồi mới chốt.
 
 ### A4 — Tiêu chí chấp nhận
 
 | | |
 | --- | --- |
-| **Chạy khi** | A3 đã chốt và cuối file đã có 3 ID người chọn |
+| **Chạy khi** | A3 đã chốt |
 | **Vai** | Người phân tích nghiệp vụ |
 | **Đính kèm** | `user-stories.md`, `business-rules.md`, `clarification-log.md` đã chốt |
 | **Output** | `{requirements}/acceptance-criteria.md` |
@@ -219,7 +218,7 @@ Bảng: ID, Actor, User Story, Giá trị, Câu còn mở, Thuộc bản đầu 
 **Thêm vào prompt**
 
 ```text
-Chỉ viết tiêu chí cho đúng 3 user story người đã chỉ định. Bỏ qua story khác.
+Chỉ viết tiêu chí cho các user story người đã chỉ định. Bỏ qua story khác.
 
 Mỗi tiêu chí là Given / When / Then quan sát được. Với mỗi story: ít nhất một đường chính, một đường khác, một ngoại lệ. Trong cả bộ, phải có tiêu chí cho các tình huống mà nhật ký đã chốt: từ chối, không phản hồi, điều kiện không còn đúng, dữ liệu không hợp lệ. Story nào không gặp tình huống đó thì không bịa thêm.
 
@@ -230,7 +229,7 @@ Bảng theo story: AC ID, Loại, Given, When, Then, Căn cứ.
 
 **Verify**
 
-- [ ] Chỉ có 3 story đã chọn. Mỗi story có đường chính, đường khác, ngoại lệ.
+- [ ] Chỉ bao gồm các story đã chọn. Mỗi story có đường chính, đường khác, ngoại lệ.
 - [ ] Then mô tả kết quả quan sát được.
 - [ ] Không có số đo hay quy tắc nào ngoài file luật và nhật ký đã chốt.
 - [ ] Tiêu chí còn phụ thuộc câu `Open` được đánh dấu, không có Then giả.
