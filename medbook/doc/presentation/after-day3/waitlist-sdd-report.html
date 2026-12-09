@@ -421,7 +421,7 @@
           </h1>
           <p class="subtitle" style="margin-top:16px; max-width:920px; font-size:15.5px;">
             Tổng hợp quy trình làm việc giữa kỹ sư và AI xuyên suốt từ giai đoạn thiết kế quy trình (<code>WB-1</code>),
-            phân tích yêu cầu và kiến trúc (<code>WB-2</code>), đến hiện thực hóa, kiểm thử tích hợp và đánh giá chất lượng (<code>WB-3</code>)
+            phân tích yêu cầu và kiến trúc (<code>WB-2</code>), đến triển khai, kiểm thử tích hợp và đánh giá chất lượng (<code>WB-3</code>)
             trên hệ thống MedBook hiện hữu.
           </p>
           <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:20px;">
@@ -434,11 +434,11 @@
         <div class="grid cols-4" style="margin-top:28px;">
           <div class="metric-card">
             <div class="metric-val">34 / 34</div>
-            <div class="metric-lbl">Tasks hoàn thành (<code>T01–T19</code> hiện thực, <code>T20–T34</code> kiểm thử), tất cả đều đạt handoff <strong>PASS</strong>.</div>
+            <div class="metric-lbl">Tasks hoàn thành (<code>T01–T19</code> triển khai, <code>T20–T34</code> kiểm thử), tất cả đều đạt handoff <strong>PASS</strong>.</div>
           </div>
           <div class="metric-card">
             <div class="metric-val ok">104 / 104</div>
-            <div class="metric-lbl">Ca kiểm thử pass trong <code>npm test</code> (gồm 14 test cũ và 90 test mới), <code>npm run lint</code> đạt 0 lỗi.</div>
+            <div class="metric-lbl">Case(s) kiểm thử pass trong <code>npm test</code> (gồm 14 test cũ và 90 test mới), <code>npm run lint</code> đạt 0 lỗi.</div>
           </div>
           <div class="metric-card">
             <div class="metric-val slate">7 mới / 16 cũ</div>
@@ -502,12 +502,12 @@
           </div>
 
           <div class="card accent-ok" style="display:flex; flex-direction:column; gap:8px;">
-            <h3>WB-3 · Hiện thực &amp; Kiểm thử</h3>
+            <h3>WB-3 · Triển khai &amp; Kiểm thử</h3>
             <p class="small"><code>doc/wb-doc/WB-3.pdf</code> · <code>03-plan/</code> &amp; <code>04-quality/</code></p>
             <ul class="list">
               <li>Phân rã 11 Must thành 34 task độc lập (<code>T01–T19</code> code, <code>T20–T34</code> test) không có vòng phụ thuộc.</li>
               <li>Mỗi task đi qua chu trình C2–C7 với đủ 5 hồ sơ nhật ký, review và Gate bàn giao PASS.</li>
-              <li>Kiểm thử đa tầng trên PostgreSQL 16 thật: xác minh từng task tại C4–C7 và tổng kiểm tích hợp, hợp đồng HTTP toàn feature (104/104 ca pass).</li>
+              <li>Kiểm thử đa tầng trên PostgreSQL 16 thật: xác minh từng task tại C4–C7 và tổng kiểm tích hợp, hợp đồng HTTP toàn feature (104/104 case(s) pass).</li>
               <li>Đánh giá mức sẵn sàng D4: <strong>Sẵn sàng với rủi ro đã biết</strong>, 0 lỗi hồi quy trên 16 API cũ.</li>
             </ul>
           </div>
@@ -523,7 +523,7 @@
           <div class="card soft">
             <h3>Ngoài phạm vi vòng này (Chủ động giữ ngoài MVP)</h3>
             <p>
-              Năm story không thuộc Must được tách ra khỏi kế hoạch hiện thực: nhân viên trả lời thay (<code>US-12</code>, Should), gửi lại tin chưa tới (<code>US-16</code>, Should), chỉ định người mời trước (<code>US-13</code>), bỏ qua lượt (<code>US-14</code>) và dừng chuỗi mời (<code>US-15</code>, Could). Các kênh ngoài hệ thống (SMS, Email), vai Admin, đổi lịch và tác vụ chạy nền đều không nằm trong ràng buộc dự án.
+              Năm story không thuộc Must được tách ra khỏi kế hoạch triển khai: nhân viên trả lời thay (<code>US-12</code>, Should), gửi lại tin chưa tới (<code>US-16</code>, Should), chỉ định người mời trước (<code>US-13</code>), bỏ qua lượt (<code>US-14</code>) và dừng chuỗi mời (<code>US-15</code>, Could). Các kênh ngoài hệ thống (SMS, Email), vai Admin, đổi lịch và tác vụ chạy nền đều không nằm trong ràng buộc dự án.
             </p>
           </div>
         </div>
@@ -786,7 +786,7 @@
             <!-- Phase C -->
             <rect x="580" y="32" width="260" height="162" rx="7" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.5"/>
             <rect x="580" y="32" width="260" height="26" rx="7" fill="#0284C7"/>
-            <text x="592" y="49" font-size="11.5" font-weight="700" fill="#FFFFFF">PHASE C · HIỆN THỰC (C1–C7 × 34)</text>
+            <text x="592" y="49" font-size="11.5" font-weight="700" fill="#FFFFFF">PHASE C · TRIỂN KHAI (C1–C7 × 34)</text>
             <text x="592" y="76" font-size="10.8" fill="#0F172A" font-weight="600">03-plan/ + src/ + public/ + tests/</text>
             <text x="592" y="94" font-size="10.4" fill="#334155">C1 Chia 34 task: T01–T19 code, T20–T34 test</text>
             <text x="592" y="109" font-size="10.4" fill="#334155">C2 Lập development-context riêng từng task</text>
@@ -802,7 +802,7 @@
             <text x="882" y="49" font-size="11.5" font-weight="700" fill="#FFFFFF">PHASE D · KIỂM THỬ (D1 → D4)</text>
             <text x="882" y="76" font-size="10.8" fill="#0F172A" font-weight="600">04-quality/ (Tích hợp &amp; Hợp đồng HTTP)</text>
             <text x="882" y="94" font-size="10.4" fill="#334155">D1 Lập QA Context &amp; chọn loại kiểm thử</text>
-            <text x="882" y="109" font-size="10.4" fill="#334155">D2 Chạy npm test (104 ca) + lint (0 lỗi)</text>
+            <text x="882" y="109" font-size="10.4" fill="#334155">D2 Chạy npm test (104 case(s)) + lint (0 lỗi)</text>
             <text x="882" y="124" font-size="10.4" fill="#334155">D3 Phân tích kết quả &amp; rủi ro hồi quy</text>
             <text x="882" y="139" font-size="10.4" fill="#334155">D4 Đối chiếu AC + test trình duyệt thật</text>
             <text x="882" y="154" font-size="10.4" fill="#334155">Kết luận: Sẵn sàng với rủi ro đã biết</text>
@@ -912,7 +912,7 @@
     <section class="slide" data-title="Step-by-Step: Phase C & Phase D">
       <div class="slide-header">
         <div class="kicker">Phần 2 · Step-by-Step Artifacts (WB-3)</div>
-        <h2>Phân rã chi tiết Phase C (Hiện thực 34 Tasks) và Phase D (Kiểm thử &amp; Đánh giá QA)</h2>
+        <h2>Phân rã chi tiết Phase C (Triển khai 34 Tasks) và Phase D (Kiểm thử &amp; Đánh giá QA)</h2>
         <p class="subtitle">
           Triển khai theo nguyên tắc <em>một lượt làm việc — một task độc lập</em>, giữ tách biệt rõ ràng giữa nhật ký trong <code>specs/</code> và mã nguồn thực thi trong <code>src/</code>, <code>public/</code>, <code>tests/</code>.
         </p>
@@ -947,9 +947,9 @@
             <tr>
               <td>C4<br><span class="small">Kiểm thử (T01, T20–T34)</span></td>
               <td>Mã vừa viết, bộ AC của task và DB thật <code>localhost:55432/medbook</code>.</td>
-              <td>Viết ca test theo hành vi quan sát được, chạy <code>npm test</code> và <code>npm run lint</code>, ghi nhận pass/fail.</td>
+              <td>Viết case(s) test theo hành vi quan sát được, chạy <code>npm test</code> và <code>npm run lint</code>, ghi nhận pass/fail.</td>
               <td><code>tests/waitlist-schema.test.js</code> · <code>waitlist-http.js</code><br>15 file <code>tests/waitlist-*.test.js</code><br><code>03-plan/tasks/T01..T34/unit-test-report.md</code></td>
-              <td><span class="badge hitl">HITL</span> Duyệt ca mới<br><span class="badge hotl">HOTL</span> Chạy test/lint</td>
+              <td><span class="badge hitl">HITL</span> Duyệt case(s) mới<br><span class="badge hotl">HOTL</span> Chạy test/lint</td>
             </tr>
             <tr>
               <td>C5–C6<br><span class="small">Review &amp; Fix</span></td>
@@ -1025,7 +1025,7 @@
               </div>
             </div>
             <div style="background:#fff; border:1px solid var(--border); border-radius:6px; padding:8px 10px;">
-              <div class="small" style="font-weight:600; color:var(--ink); margin-bottom:5px;">Phase C · Hiện thực</div>
+              <div class="small" style="font-weight:600; color:var(--ink); margin-bottom:5px;">Phase C · Triển Khai</div>
               <div style="display:flex; gap:4px; flex-wrap:wrap;">
                 <span class="badge hitl">C1</span><span class="badge hitl">C2</span><span class="badge hitl">C3</span><span class="badge hotl">C4*</span><span class="badge hotl">C5*</span><span class="badge hitl">C6</span><span class="badge hitl">C7</span>
               </div>
@@ -1038,7 +1038,7 @@
             </div>
           </div>
           <p class="small" style="margin-top:7px;">
-            * Ghi chú: Tại <code>C4</code> và <code>D2</code>, việc thiết kế ca test mới vẫn là <strong>HITL</strong> để đảm bảo truy vết về AC; sau khi ca đã duyệt, việc chạy lặp lại <code>npm test</code> và <code>npm run lint</code> chuyển sang <strong>HOTL</strong>. Tại <code>C5</code>, AI gắn cảnh báo tự động (HOTL), còn quyết định chấp nhận sửa và merge thuộc về kỹ sư (HITL).
+            * Ghi chú: Tại <code>C4</code> và <code>D2</code>, việc thiết kế case(s) test mới vẫn là <strong>HITL</strong> để đảm bảo truy vết về AC; sau khi case(s) đã duyệt, việc chạy lặp lại <code>npm test</code> và <code>npm run lint</code> chuyển sang <strong>HOTL</strong>. Tại <code>C5</code>, AI gắn cảnh báo tự động (HOTL), còn quyết định chấp nhận sửa và merge thuộc về kỹ sư (HITL).
           </p>
         </div>
 
@@ -1168,7 +1168,7 @@
         <div class="kicker">Phần 4 · Outcome &amp; Verification</div>
         <h2>Đối chiếu Acceptance Criteria và kết quả thực thi bộ kiểm thử (0 lỗi hồi quy)</h2>
         <p class="subtitle">
-          Báo cáo đánh giá chất lượng trong <code>04-quality/</code> xác nhận toàn bộ 104 ca test pass trên PostgreSQL 16 (<code>--test-concurrency=1</code>), <code>npm run lint</code> sạch, và giữ nguyên 14 test tích hợp của hệ thống cũ.
+          Báo cáo đánh giá chất lượng trong <code>04-quality/</code> xác nhận toàn bộ 104 case(s) test pass trên PostgreSQL 16 (<code>--test-concurrency=1</code>), <code>npm run lint</code> sạch, và giữ nguyên 14 test tích hợp của hệ thống cũ.
         </p>
       </div>
 
@@ -1176,7 +1176,7 @@
         <div class="grid cols-4" style="flex:none;">
           <div class="metric-card">
             <div class="metric-val ok">104 / 104</div>
-            <div class="metric-lbl">Tổng ca kiểm thử pass (<code>npm test</code>): 14 cũ + 22 schema + 68 HTTP/tích hợp.</div>
+            <div class="metric-lbl">Tổng case(s) kiểm thử pass (<code>npm test</code>): 14 cũ + 22 schema + 68 HTTP/tích hợp.</div>
           </div>
           <div class="metric-card">
             <div class="metric-val ok">14 / 14</div>
@@ -1231,13 +1231,13 @@
                 </tr>
                 <tr>
                   <td>Schema &amp; Concurrency</td>
-                  <td><code>waitlist-schema.test.js</code> (4 ca insert song song)</td>
-                  <td><span class="badge ok">Pass · 22 ca</span></td>
+                  <td><code>waitlist-schema.test.js</code> (4 case(s) insert song song)</td>
+                  <td><span class="badge ok">Pass · 22 case(s)</span></td>
                 </tr>
                 <tr>
                   <td>HT-API-01 – HT-API-16</td>
                   <td><code>tests/api.test.js</code> (Hồi quy hệ thống cũ)</td>
-                  <td><span class="badge ok">Pass · 14 ca</span></td>
+                  <td><span class="badge ok">Pass · 14 case(s)</span></td>
                 </tr>
                 <tr>
                   <td>AC-10.10 &amp; AC-10.17</td>
@@ -1260,7 +1260,7 @@
 
             <div class="card soft">
               <h3>Khuyến nghị duy trì hồi quy (D3)</h3>
-              <p>Giữ cố định cờ <code>--test-concurrency=1</code> trong <code>package.json</code> để các file test không <code>TRUNCATE</code> chéo nhau trên cùng DB test và luôn chạy toàn bộ 104 ca trước khi merge.</p>
+              <p>Giữ cố định cờ <code>--test-concurrency=1</code> trong <code>package.json</code> để các file test không <code>TRUNCATE</code> chéo nhau trên cùng DB test và luôn chạy toàn bộ 104 case(s) trước khi merge.</p>
             </div>
           </div>
         </div>
@@ -1312,7 +1312,7 @@
               Các lỗi quan trọng nhất (như hành vi <code>CHECK</code> với giá trị <code>NULL</code> ở <code>T01</code> hay tranh chấp đồng thời ở <code>SR01</code>) chỉ lộ ra khi chạy test tích hợp thật trên PostgreSQL 16 với dữ liệu đồng thời, không lộ ra khi chỉ đọc code.
             </p>
             <p class="small">
-              <strong>Áp dụng tiếp:</strong> Duy trì yêu cầu mỗi ca test phải gắn mã AC/BR cụ thể và chạy đầy đủ bộ hồi quy cũ trong cùng một lệnh <code>npm test</code>.
+              <strong>Áp dụng tiếp:</strong> Duy trì yêu cầu mỗi case(s) test phải gắn mã AC/BR cụ thể và chạy đầy đủ bộ hồi quy cũ trong cùng một lệnh <code>npm test</code>.
             </p>
           </div>
 

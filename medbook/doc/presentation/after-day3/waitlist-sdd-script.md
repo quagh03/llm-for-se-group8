@@ -13,7 +13,7 @@
 >
 > Trước khi đi vào chi tiết quy trình, đây là 4 con số kết quả thực tế của repo hiện tại:
 > - **34 trên 34 tasks** đã hoàn thành và đạt Gate bàn giao `PASS`, gồm 19 task hiện thực (`T01–T19`) và 15 task kiểm thử (`T20–T34`).
-> - **104 trên 104 ca kiểm thử** pass trên PostgreSQL 16 thật, trong đó có đầy đủ 14 test cũ và 90 test mới, cùng 0 lỗi ESLint.
+> - **104 trên 104 case(s) kiểm thử** pass trên PostgreSQL 16 thật, trong đó có đầy đủ 14 test cũ và 90 test mới, cùng 0 lỗi ESLint.
 > - Bổ sung **7 REST endpoints mới**, trong khi giữ nguyên 100% hợp đồng của **16 endpoint cũ**.
 > - Và **0 thư viện runtime mới** — nhóm giữ đúng ràng buộc chỉ dùng `express` và `pg`, không thêm cron hay background worker.
 >
@@ -111,7 +111,7 @@
 > - Ba hoạt động luôn là **HITL**: chốt quy tắc nghiệp vụ & AC; phê duyệt kiến trúc chạm luồng lõi; và đọc diff, đóng bug, duyệt bàn giao.
 > - Ba hoạt động chuyển sang **HOTL**: chạy tự động `npm test` và `npm run lint` sau mỗi lần sửa; để AI quét cảnh báo review theo 8 nguyên tắc cố định; và sinh bản nháp boilerplate/tài liệu từ spec đã khóa.
 >
-> Riêng ở `C4` và `D2`, việc thiết kế ca test mới vẫn là HITL để tránh tình trạng AI viết test sai nhưng vẫn xanh; sau khi ca đã được duyệt, việc chạy lặp lại toàn bộ suite mới chuyển sang HOTL.
+> Riêng ở `C4` và `D2`, việc thiết kế case(s) test mới vẫn là HITL để tránh tình trạng AI viết test sai nhưng vẫn xanh; sau khi case(s) đã được duyệt, việc chạy lặp lại toàn bộ suite mới chuyển sang HOTL.
 >
 > *[Chuyển sang Slide 08]*
 
@@ -135,7 +135,7 @@
 
 > **Lời nói:**
 > Về kết quả kiểm chứng, báo cáo chất lượng trong `04-quality/` ghi nhận:
-> - **104/104 ca kiểm thử pass** trong lệnh `npm test` chạy với `--test-concurrency=1` trên PostgreSQL 16 thật, bao gồm 14 test cũ, 22 test schema/concurrency và 68 test tích hợp/HTTP.
+> - **104/104 case(s) kiểm thử pass** trong lệnh `npm test` chạy với `--test-concurrency=1` trên PostgreSQL 16 thật, bao gồm 14 test cũ, 22 test schema/concurrency và 68 test tích hợp/HTTP.
 > - **14/14 test cũ trong `tests/api.test.js` pass nguyên vẹn**, xác nhận không có regression nào trên 16 endpoint đang chạy.
 > - **0 defect mở** và `npm run lint` thoát mã 0.
 >
@@ -170,4 +170,4 @@
 | **Tại sao không chọn Phương án 1 dù AI chấm 390 > 375?** | Vì PA1 mở giao dịch thứ 2 ngay trong `cancelAppointment` (đường trả response của `HT-API-16`). Nếu giao dịch thứ 2 lỗi thì có nguy cơ đổi mã HTTP của endpoint cũ, ảnh hưởng 14 test cũ và không có cách gọi lại sau khi lịch đã `cancelled`. PA2 giữ nguyên thân hàm cũ và tách `POST /api/waitlist/activations` để retry độc lập. |
 | **Không có cron/worker thì xử lý quá hạn 15 phút thế nào?** | Dùng cơ chế kiểm tra đồng bộ (lazy evaluation) ngay trong 5 request đụng đề xuất (`GET /my-waitlist`, `GET /waitlist`, `respond`, `remove`, `activations`). Đề xuất quá hạn sẽ chuyển `expired` và mời người kế ngay trong request đó, giữ đúng ràng buộc chỉ dùng `express` và `pg`. |
 | **Làm sao đảm bảo 2 người chấp nhận cùng 1 slot không bị tạo 2 lịch?** | Kết hợp 2 lớp theo Nguyên tắc V: khóa dòng `FOR UPDATE` theo đúng một thứ tự `slots` → `appointments` trong giao dịch, và chỉ mục duy nhất `one_active_appointment_per_slot` ở PostgreSQL làm lớp chặn cuối. Người thua sẽ rollback rồi mở giao dịch mới để đóng offer sang `closed` (`SR01`). |
-| **Tại sao trong `package.json` có `--test-concurrency=1`?** | Vì toàn bộ 17 file test (1 file cũ + 16 file waitlist) cùng dùng chung một database test và đều chạy `TRUNCATE ... CASCADE` khi khởi tạo dữ liệu mẫu. Chạy tuần tự từng file giúp tránh xóa dữ liệu chéo nhau, trong khi các ca đồng thời bên trong từng file (như 2 request song song) vẫn chạy song song bình thường. |
+| **Tại sao trong `package.json` có `--test-concurrency=1`?** | Vì toàn bộ 17 file test (1 file cũ + 16 file waitlist) cùng dùng chung một database test và đều chạy `TRUNCATE ... CASCADE` khi khởi tạo dữ liệu mẫu. Chạy tuần tự từng file giúp tránh xóa dữ liệu chéo nhau, trong khi các case(s) đồng thời bên trong từng file (như 2 request song song) vẫn chạy song song bình thường. |
