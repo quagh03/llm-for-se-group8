@@ -1,4 +1,4 @@
-import { state, labels } from "../state.js";
+import { state, labels, waitlistCopy } from "../state.js";
 import { api, el, escapeHtml, toast, updateMetric } from "../api.js";
 import {
   appointmentChip,
@@ -147,5 +147,152 @@ export async function loadMyAppointments() {
 export async function cancelAppointment(id) {
   await api(`/api/appointments/${id}/cancel`, { method: "POST", body: "{}" });
   toast("Đã hủy lịch hẹn");
+  const activate = async () => {
+    try {
+      await api("/api/waitlist/activations", {
+        method: "POST",
+        body: JSON.stringify({ appointmentId: id }),
+      });
+      return true;
+    } catch (error) {
+      const message = error.message && error.message.trim()
+        ? error.message
+        : "Không kích hoạt được danh sách chờ";
+      toast(message);
+      return false;
+    }
+  };
+  const ok = await activate();
+  if (!ok) await activate();
   window.dispatchEvent(new CustomEvent("medbook:reload"));
+}
+
+function targetOptions() {
+  const doctors = state.doctors.map(
+    (doctor) => `<option value="doctor:${escapeHtml(doctor.id)}">${escapeHtml(doctor.name)}</option>`,
+  );
+  const specs = state.specializations.map(
+    (item) => `<option value="spec:${escapeHtml(item.id)}">${escapeHtml(item.name)}</option>`,
+  );
+  return [...doctors, ...specs].join("");
+}
+
+function offerOutcome(offer) {
+  if (offer.status === "closed") {
+    return waitlistCopy.closed[offer.closedReason] || "";
+  }
+  if (offer.status === "accepted") return waitlistCopy.patient.accepted;
+  if (offer.status === "declined") return waitlistCopy.patient.declined;
+  if (offer.status === "expired") return waitlistCopy.patient.expired;
+  return waitlistCopy.offerStatus[offer.status] || "";
+}
+
+let patientWaitlistListening = false;
+
+export async function loadPatientWaitlist() {
+  if (!state.user || state.user.role !== "patient") return;
+  if (!patientWaitlistListening) {
+    patientWaitlistListening = true;
+    window.addEventListener("medbook:reload", () => {
+      loadPatientWaitlist().catch((error) => toast(error.message));
+    });
+  }
+
+  const target = el("patientWaitlistTarget");
+  const previous = target.value;
+  target.innerHTML = targetOptions();
+  if (previous) target.value = previous;
+
+  const data = await api("/api/my-waitlist");
+  const entries = el("patientWaitlistEntries");
+  entries.innerHTML = data.entries.length
+    ? data.entries
+        .map((entry) => {
+          const dest = entry.doctorId != null ? `Bác sĩ ${entry.doctorId}` : `Chuyên khoa ${entry.specializationId}`;
+          return `
+            <article class="rail-card">
+              <span class="rail-title">${escapeHtml(dest)}</span>
+              <span class="rail-meta">${escapeHtml(entry.priority || "")} · ${escapeHtml(entry.recordedAt)}</span>
+              <button class="btn btn--danger btn--sm" type="button" data-remove="${escapeHtml(entry.id)}">Gỡ</button>
+            </article>`;
+        })
+        .join("")
+    : `<p class="empty">Chưa có dòng chờ.</p>`;
+
+  const offers = el("patientWaitlistOffers");
+  offers.innerHTML = data.offers.length
+    ? data.offers
+        .map((offer) => {
+          const actions =
+            offer.status === "open"
+              ? `<button class="btn btn--primary btn--sm" type="button" data-accept="${escapeHtml(offer.id)}">Chấp nhận</button>
+                 <button class="btn btn--danger btn--sm" type="button" data-decline="${escapeHtml(offer.id)}">Từ chối</button>`
+              : "";
+          return `
+            <article class="rail-card">
+              <span class="rail-title">${escapeHtml(offer.doctorName || "")} · ${escapeHtml(offer.specialization || "")}</span>
+              <span class="rail-meta">${escapeHtml(offer.date)} ${escapeHtml(offer.startTime)}–${escapeHtml(offer.endTime)} · ${escapeHtml(labels[offer.type] || offer.type)} · hạn ${escapeHtml(offer.expiresAt)}</span>
+              <span class="rail-meta">${escapeHtml(offerOutcome(offer))}</span>
+              ${actions}
+            </article>`;
+        })
+        .join("")
+    : `<p class="empty">Chưa có đề xuất.</p>`;
+
+  const messages = el("patientWaitlistMessages");
+  messages.innerHTML = data.messages.length
+    ? data.messages
+        .map((message) => {
+          const sentence =
+            message.kind === "accepted"
+              ? waitlistCopy.patient.accepted
+              : message.kind === "declined"
+                ? waitlistCopy.patient.declined
+                : message.kind === "expired"
+                  ? waitlistCopy.patient.expired
+                  : "";
+          return `<p class="rail-meta">${escapeHtml(sentence)}</p>`;
+        })
+        .join("")
+    : "";
+
+  onClick(entries, "[data-remove]", async (button) => {
+    await api(`/api/waitlist-entries/${button.dataset.remove}/remove`, { method: "POST", body: "{}" });
+    toast("Đã gỡ dòng chờ");
+    await loadPatientWaitlist();
+  });
+  onClick(offers, "[data-accept]", async (button) => {
+    await api(`/api/waitlist-offers/${button.dataset.accept}/respond`, {
+      method: "POST",
+      body: JSON.stringify({ choice: "chấp nhận" }),
+    });
+    toast("Đã chấp nhận đề xuất");
+    window.dispatchEvent(new CustomEvent("medbook:reload"));
+  });
+  onClick(offers, "[data-decline]", async (button) => {
+    await api(`/api/waitlist-offers/${button.dataset.decline}/respond`, {
+      method: "POST",
+      body: JSON.stringify({ choice: "từ chối" }),
+    });
+    toast("Đã từ chối đề xuất");
+    await loadPatientWaitlist();
+  });
+}
+
+const patientForm = el("patientWaitlistForm");
+if (patientForm) {
+  patientForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    try {
+      const value = el("patientWaitlistTarget").value;
+      const body = {};
+      if (value.startsWith("doctor:")) body.doctorId = Number(value.slice(7));
+      if (value.startsWith("spec:")) body.specializationId = Number(value.slice(5));
+      await api("/api/waitlist-entries", { method: "POST", body: JSON.stringify(body) });
+      toast("Đã ghi danh");
+      await loadPatientWaitlist();
+    } catch (error) {
+      toast(error.message);
+    }
+  });
 }

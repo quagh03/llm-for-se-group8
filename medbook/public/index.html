@@ -198,6 +198,25 @@
             </header>
             <div id="myAppointments" class="rail-wrap"></div>
           </section>
+
+          <section id="patientWaitlist" class="panel" aria-label="Danh sách chờ">
+            <header class="panel-head">
+              <div>
+                <h2>Danh sách chờ</h2>
+                <p>Ghi một đích, theo dõi đề xuất và trả lời trong hạn.</p>
+              </div>
+            </header>
+            <form id="patientWaitlistForm" class="newslot">
+              <label class="field">
+                <span class="field-label">Đích chờ</span>
+                <select id="patientWaitlistTarget" aria-label="Đích chờ"></select>
+              </label>
+              <button id="patientWaitlistAdd" class="btn btn--primary" type="submit">Ghi danh</button>
+            </form>
+            <div id="patientWaitlistEntries" class="rail-wrap"></div>
+            <div id="patientWaitlistOffers" class="rail-wrap"></div>
+            <div id="patientWaitlistMessages" class="rail-wrap"></div>
+          </section>
         </section>
 
         <!-- ───────────  NHÂN VIÊN  ─────────── -->
@@ -257,6 +276,29 @@
               <div id="manageSlots" class="rail-wrap"></div>
             </section>
           </div>
+
+          <section id="staffWaitlist" class="panel" aria-label="Danh sách chờ">
+            <header class="panel-head">
+              <div>
+                <h2>Danh sách chờ</h2>
+                <p>Ghi giúp, gán mức, gỡ dòng và xem người đang được mời.</p>
+              </div>
+            </header>
+            <form id="staffWaitlistForm" class="newslot">
+              <label class="field">
+                <span class="field-label">Mã bệnh nhân</span>
+                <input id="staffWaitlistPatientId" inputmode="numeric" aria-label="Mã bệnh nhân" />
+              </label>
+              <label class="field">
+                <span class="field-label">Đích chờ</span>
+                <select id="staffWaitlistTarget" aria-label="Đích chờ"></select>
+              </label>
+              <button id="staffWaitlistAdd" class="btn btn--primary" type="submit">Ghi giúp</button>
+            </form>
+            <div id="staffWaitlistEntries" class="rail-wrap"></div>
+            <div id="staffWaitlistOffers" class="rail-wrap"></div>
+            <div id="staffWaitlistMessages" class="rail-wrap"></div>
+          </section>
         </section>
       </main>
     </div>

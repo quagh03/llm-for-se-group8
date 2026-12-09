@@ -11,12 +11,14 @@ import {
 import {
   loadDoctors,
   loadMyAppointments,
+  loadPatientWaitlist,
   loadSlots,
   loadSpecializations,
 } from "./views/patient.js";
 import {
   createSlot,
   loadManageSlots,
+  loadStaffWaitlist,
   renderSlotDoctorOptions,
   loadStaffAppointments,
 } from "./views/staff.js";
@@ -48,11 +50,13 @@ const NAV = {
     ["patientView", "Tổng quan"],
     ["doctorList", "Tìm bác sĩ"],
     ["myAppointments", "Lịch của tôi"],
+    ["patientWaitlist", "Danh sách chờ"],
   ],
   staff: [
     ["staffView", "Tổng quan"],
     ["staffAppointments", "Lịch hẹn"],
     ["manageSlots", "Lịch làm việc"],
+    ["staffWaitlist", "Danh sách chờ"],
   ],
 };
 
@@ -104,6 +108,8 @@ async function loadAfterLogin() {
   await loadDoctors();
   renderSlotDoctorOptions();
   await loadAll();
+  if (state.user.role === "patient") await loadPatientWaitlist();
+  else await loadStaffWaitlist();
 }
 
 /* Mọi handler đều đi qua đây để lỗi API hiện thành toast thay vì im lặng. */
