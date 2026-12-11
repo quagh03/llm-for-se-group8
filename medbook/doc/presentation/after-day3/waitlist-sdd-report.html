@@ -272,6 +272,13 @@
     border-bottom: none;
   }
 
+  table.data-table.compact { font-size: 11.2px; line-height: 1.32; }
+  table.data-table.compact th { padding: 4px 8px; }
+  table.data-table.compact td { padding: 3.5px 8px; }
+  table.data-table.dense { font-size: 10.7px; line-height: 1.28; }
+  table.data-table.dense th { padding: 3px 6px; }
+  table.data-table.dense td { padding: 2px 6px; }
+
   table.data-table td:first-child {
     color: var(--ink);
     font-weight: 600;
@@ -421,11 +428,11 @@
           </h1>
           <p class="subtitle" style="margin-top:16px; max-width:920px; font-size:15.5px;">
             Tổng hợp quy trình làm việc giữa kỹ sư và AI xuyên suốt từ giai đoạn thiết kế quy trình (<code>WB-1</code>),
-            phân tích yêu cầu và kiến trúc (<code>WB-2</code>), đến triển khai, kiểm thử tích hợp và đánh giá chất lượng (<code>WB-3</code>)
+            phân tích yêu cầu và kiến trúc (<code>WB-2</code>), đến triển khai, kiểm thử tích hợp, kiểm thử e2e và đánh giá chất lượng (<code>WB-3</code>)
             trên hệ thống MedBook hiện hữu.
           </p>
           <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:20px;">
-            <span class="badge hitl">Spec-Driven Development (A1–D4)</span>
+            <span class="badge hitl">Spec-Driven Development (A1–D4, thêm D6)</span>
             <span class="badge hotl">Human-in-the-Loop &amp; Human-on-the-Loop</span>
             <span class="badge neutral">Node.js 20 · Express 4 · PostgreSQL 16 · Vanilla JS</span>
           </div>
@@ -437,8 +444,8 @@
             <div class="metric-lbl">Tasks hoàn thành (<code>T01–T19</code> triển khai, <code>T20–T34</code> kiểm thử), tất cả đều đạt handoff <strong>PASS</strong>.</div>
           </div>
           <div class="metric-card">
-            <div class="metric-val ok">104 / 104</div>
-            <div class="metric-lbl">Case(s) kiểm thử pass trong <code>npm test</code> (gồm 14 test cũ và 90 test mới), <code>npm run lint</code> đạt 0 lỗi.</div>
+            <div class="metric-val ok">104 + 40</div>
+            <div class="metric-lbl"><code>npm test</code> 104/104 (14 cũ + 90 mới) và <code>npm run test:e2e</code> 40/40 cases Playwright. <code>npm run lint</code> đạt 0 lỗi.</div>
           </div>
           <div class="metric-card">
             <div class="metric-val slate">7 mới / 16 cũ</div>
@@ -455,7 +462,7 @@
             <strong>Nguồn dữ liệu báo cáo:</strong> <code>medbook/doc/wb-doc/</code> (WB-1 → WB-3),
             <code>medbook/specs/process/quy-trinh.md</code>, <code>medbook/specs/features/waitlist/</code> và codebase thực tế.
           </div>
-          <div class="small mono">Phiên bản: 2026-12-09 · Nhóm 8</div>
+          <div class="small mono">Phiên bản: 2026-12-11 · Nhóm 8</div>
         </div>
       </div>
 
@@ -507,8 +514,8 @@
             <ul class="list">
               <li>Phân rã 11 Must thành 34 task độc lập (<code>T01–T19</code> code, <code>T20–T34</code> test) không có vòng phụ thuộc.</li>
               <li>Mỗi task đi qua chu trình C2–C7 với đủ 5 hồ sơ nhật ký, review và Gate bàn giao PASS.</li>
-              <li>Kiểm thử đa tầng trên PostgreSQL 16 thật: xác minh từng task tại C4–C7 và tổng kiểm tích hợp, hợp đồng HTTP toàn feature (104/104 case(s) pass).</li>
-              <li>Đánh giá mức sẵn sàng D4: <strong>Sẵn sàng với rủi ro đã biết</strong>, 0 lỗi hồi quy trên 16 API cũ.</li>
+              <li>Kiểm thử đa tầng trên PostgreSQL 16 thật: C4–C7 và D2 chạy <code>npm test</code> (104/104). Bước D6 mới bổ sung 40 cases e2e trên Chromium (40/40).</li>
+              <li>D4 đã chốt trước D6: <strong>Sẵn sàng với rủi ro đã biết</strong>, 0 lỗi hồi quy trên 16 API cũ. Báo cáo D6 hiện là <code>Đã chốt</code>.</li>
             </ul>
           </div>
         </div>
@@ -684,7 +691,7 @@
     <section class="slide" data-title="Pipeline SDD & AI-assisted Workflow">
       <div class="slide-header">
         <div class="kicker">Phần 2 · AI Workflow &amp; Spec-Driven Development (Trọng tâm)</div>
-        <h2>Sơ đồ Pipeline SDD + AI: Một vòng lặp kỷ luật cho mọi bước từ A1 đến D4</h2>
+        <h2>Sơ đồ Pipeline SDD + AI: Một vòng lặp kỷ luật cho mọi bước từ A1 đến D4, có thêm D6</h2>
         <p class="subtitle">
           Quy trình tại <code>specs/process/quy-trinh.md</code> tách bạch ba hồ sơ (Chuẩn, Dự án, Feature). Mỗi bước chỉ chạy khi đầu vào đã mang dòng <code>Trạng thái: Đã chốt</code>; AI viết bản <code>Nháp</code> và dừng lại chờ con người kiểm duyệt.
         </p>
@@ -738,7 +745,7 @@
             <text x="884" y="47" font-size="11" font-weight="700" fill="#15803D">4. OUTPUT ARTIFACTS &amp; EVIDENCE</text>
             <text x="884" y="70" font-size="10.8" fill="#0F172A">• File Markdown đã chốt trong specs/</text>
             <text x="884" y="86" font-size="10.8" fill="#0F172A">• Source code trong src/ &amp; public/</text>
-            <text x="884" y="102" font-size="10.8" fill="#0F172A">• Test thực thi trong tests/ + Lint 0 lỗi</text>
+            <text x="884" y="102" font-size="10.8" fill="#0F172A">• Test trong tests/ và e2e/ · lint 0 lỗi</text>
             <text x="884" y="117" font-size="10" fill="#15803D">Trở thành Input đã khóa cho bước tiếp theo</text>
 
             <!-- Forward arrows -->
@@ -799,15 +806,15 @@
             <!-- Phase D -->
             <rect x="870" y="32" width="254" height="162" rx="7" fill="#FFFFFF" stroke="#15803D" stroke-width="1.5"/>
             <rect x="870" y="32" width="254" height="26" rx="7" fill="#15803D"/>
-            <text x="882" y="49" font-size="11.5" font-weight="700" fill="#FFFFFF">PHASE D · KIỂM THỬ (D1 → D4)</text>
-            <text x="882" y="76" font-size="10.8" fill="#0F172A" font-weight="600">04-quality/ (Tích hợp &amp; Hợp đồng HTTP)</text>
-            <text x="882" y="94" font-size="10.4" fill="#334155">D1 Lập QA Context &amp; chọn loại kiểm thử</text>
-            <text x="882" y="109" font-size="10.4" fill="#334155">D2 Chạy npm test (104 case(s)) + lint (0 lỗi)</text>
-            <text x="882" y="124" font-size="10.4" fill="#334155">D3 Phân tích kết quả &amp; rủi ro hồi quy</text>
-            <text x="882" y="139" font-size="10.4" fill="#334155">D4 Đối chiếu AC + test trình duyệt thật</text>
-            <text x="882" y="154" font-size="10.4" fill="#334155">Kết luận: Sẵn sàng với rủi ro đã biết</text>
+            <text x="882" y="49" font-size="11.5" font-weight="700" fill="#FFFFFF">PHASE D · KIỂM THỬ (THÊM D6)</text>
+            <text x="882" y="76" font-size="10.8" fill="#0F172A" font-weight="600">04-quality/ và e2e/ (Playwright)</text>
+            <text x="882" y="94" font-size="10.4" fill="#334155">D1 Chọn loại · D2 npm test 104 pass</text>
+            <text x="882" y="109" font-size="10.4" fill="#334155">D2 không viết case(s) e2e, việc đó là D6</text>
+            <text x="882" y="124" font-size="10.4" fill="#334155">D6 Playwright 40/40, một luồng Chromium</text>
+            <text x="882" y="139" font-size="10.4" fill="#334155">D3–D4 đã chốt trước D6, 104 cases</text>
+            <text x="882" y="154" font-size="10.4" fill="#334155">Báo cáo D6: Đã chốt</text>
             <rect x="882" y="166" width="230" height="19" rx="4" fill="#F0FDF4"/>
-            <text x="997" y="179" text-anchor="middle" font-size="10" font-weight="600" fill="#15803D">Phase E (Retrospective): Chưa mở</text>
+            <text x="997" y="179" text-anchor="middle" font-size="10" font-weight="600" fill="#15803D">D6 đã chốt · Phase E chưa mở</text>
 
             <!-- Connecting arrows -->
             <line x1="268" y1="112" x2="293" y2="112" stroke="#1E3A8A" stroke-width="1.8" marker-end="url(#arr-p1)"/>
@@ -836,62 +843,62 @@
       </div>
 
       <div class="slide-body" style="gap:10px;">
-        <table class="data-table">
+        <table class="data-table compact">
           <thead>
             <tr>
               <th style="width:9%;">Bước</th>
-              <th style="width:24%;">Input chính</th>
-              <th style="width:26%;">Xử lý của AI (Process)</th>
-              <th style="width:26%;">Output Files thực tế</th>
-              <th style="width:15%;">Human Gate</th>
+              <th style="width:31%;">Input chính</th>
+              <th style="width:22%;">Xử lý của AI (Process)</th>
+              <th style="width:24%;">Output Files thực tế</th>
+              <th style="width:14%;">Human Gate</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td>A1–A2<br><span class="small">Bối cảnh &amp; Làm rõ</span></td>
-              <td>Yêu cầu thô (<code>brief.md</code>), hiện trạng hệ thống, <code>HT-BR-01..16</code>, <code>HT-GAP</code>, nguyên tắc I–VIII.</td>
+              <td><code>brief.md</code> trỏ <code>context/yeu-cau-chuc-nang-moi.md</code>. A1 đính <code>context/boi-canh-chung/10-nguyen-tac-va-rang-buoc.md</code>, <code>01-pham-vi-va-boi-canh.md</code>, <code>02-quy-tac-nghiep-vu.md</code> (HT-BR-01..16), <code>08-khoang-trong.md</code> (HT-GAP). A2 thêm <code>business-problem.md</code> và <code>business-rules.md</code> đã chốt.</td>
               <td>Tóm tắt bài toán, tách 8 điểm lệch tài liệu–code (<code>L1–L8</code>), lập 57 câu hỏi <code>Q01–Q57</code> mà không tự điền đáp án.</td>
               <td><code>01-requirements/business-problem.md</code><br><code>business-rules.md</code> · <code>clarification-log.md</code></td>
               <td><span class="badge hitl">HITL</span> Trả lời 57 câu hỏi và chốt 39 luật <code>WL-BR</code>.</td>
             </tr>
             <tr>
               <td>A3–A4<br><span class="small">Story &amp; AC</span></td>
-              <td><code>business-rules.md</code> và <code>clarification-log.md</code> đã chốt (toàn bộ <code>Answered</code>).</td>
+              <td>A3 đính hồ sơ yêu cầu đã chốt: <code>business-problem.md</code>, <code>business-rules.md</code>, <code>clarification-log.md</code>. A4 đính <code>user-stories.md</code>, <code>business-rules.md</code>, <code>clarification-log.md</code> đã chốt.</td>
               <td>Viết 16 User Stories theo actor (Patient, Staff) và sinh 83 Acceptance Criteria theo chuẩn Given–When–Then.</td>
               <td><code>01-requirements/user-stories.md</code><br><code>01-requirements/acceptance-criteria.md</code></td>
               <td><span class="badge hitl">HITL</span> Kiểm tra tính quan sát được, bỏ giả định.</td>
             </tr>
             <tr>
               <td>A5–A6<br><span class="small">Review &amp; MoSCoW</span></td>
-              <td>Toàn bộ <code>01-requirements/</code> đã chốt, ràng buộc dự án và danh sách <code>HT-GAP</code>.</td>
+              <td>A5 đính cả <code>01-requirements/</code> đã chốt, lại <code>10-nguyen-tac-va-rang-buoc.md</code> và baseline <code>01</code>, <code>02</code>, <code>08</code>. A6 đính hồ sơ yêu cầu đã chốt, gồm <code>requirement-review.md</code>.</td>
               <td>Soát chéo mâu thuẫn, lập 15 findings (<code>RV01–RV15</code>), đề xuất MoSCoW với cột «Người quyết» để trống.</td>
               <td><code>01-requirements/requirement-review.md</code><br><code>01-requirements/prioritized-backlog.md</code></td>
               <td><span class="badge hitl">HITL</span> Quyết định 15 finding, chốt 11 Must.</td>
             </tr>
             <tr>
               <td>B1–B2<br><span class="small">Tác động &amp; Phương án</span></td>
-              <td>11 story Must, <code>doc/data-model.md</code>, <code>doc/backend-flows.md</code>, <code>doc/adr/</code>.</td>
+              <td>B1 đính <code>10-nguyen-tac…</code>, baseline <code>01/02/08</code>, <code>01-requirements/</code> đã chốt, và từ pha B: <code>doc/data-model.md</code>, <code>doc/backend-flows.md</code>, <code>doc/adr/</code>. B2 đính <code>impact-analysis.md</code> đã chốt cùng hồ sơ yêu cầu.</td>
               <td>Lọc Task-specific Context, phân loại Reuse/Extend/New, đề xuất 3 phương án đặt trách nhiệm khác biệt.</td>
               <td><code>02-design/impact-analysis.md</code><br><code>02-design/alternatives.md</code></td>
               <td><span class="badge hitl">HITL</span> Xác nhận biên tác động, không đổi API cũ.</td>
             </tr>
             <tr>
               <td>B3<br><span class="small">Chấm &amp; Phản biện</span></td>
-              <td><code>impact-analysis.md</code>, <code>alternatives.md</code>, 7 tiêu chí có trọng số (tổng 100).</td>
+              <td><code>impact-analysis.md</code>, <code>alternatives.md</code>, <code>01-requirements/</code> đã chốt, <code>10-nguyen-tac-va-rang-buoc.md</code>.</td>
               <td>Lượt 1 chấm điểm (PA1: 390, PA2: 375, PA3: 215); Lượt 2 đóng vai reviewer độc lập phản biện giả định ẩn.</td>
               <td><code>02-design/decision.md</code></td>
               <td><span class="badge hitl">HITL</span> Đảo khuyến nghị lượt 1, chọn <strong>PA2</strong>.</td>
             </tr>
             <tr>
               <td>B4<br><span class="small">Blueprint &amp; API</span></td>
-              <td>Quyết định chọn PA2 trong <code>decision.md</code> và bộ yêu cầu đã chốt.</td>
+              <td><code>decision.md</code> đã chốt, <code>01-requirements/</code> đã chốt, baseline <code>01/02/08</code> khi đối chiếu một thành phần.</td>
               <td>Chi tiết hóa 3 góc nhìn (Thành phần, Tương tác US-10, Dữ liệu &amp; 3 bảng mới) cùng hợp đồng 7 endpoint.</td>
               <td><code>02-design/blueprint.md</code><br><code>02-design/api.md</code></td>
               <td><span class="badge hitl">HITL</span> Duyệt thứ tự khóa dòng và schema.</td>
             </tr>
             <tr>
               <td>B5–B6<br><span class="small">Rủi ro &amp; Truy vết</span></td>
-              <td><code>blueprint.md</code>, <code>api.md</code>, 3 tình huống bắt buộc trên thẻ feature và 83 AC.</td>
+              <td>B5 đính <code>blueprint.md</code>, <code>api.md</code>, <code>decision.md</code>, hồ sơ yêu cầu đã chốt, và 3 tình huống trên <code>brief.md</code>. B6 đính <code>01-requirements/</code> và <code>02-design/</code> đã chốt.</td>
               <td>Phân tích 5 nhóm rủi ro (<code>SR01–SR11</code>) và lập bảng đối chiếu toàn bộ Must/AC/BR vào thiết kế.</td>
               <td><code>02-design/security-reliability-review.md</code><br><code>02-design/traceability.md</code></td>
               <td><span class="badge hitl">HITL</span> Chốt mitigation <code>SR01/04/07</code> và 6 câu mở.</td>
@@ -914,68 +921,75 @@
         <div class="kicker">Phần 2 · Step-by-Step Artifacts (WB-3)</div>
         <h2>Phân rã chi tiết Phase C (Triển khai 34 Tasks) và Phase D (Kiểm thử &amp; Đánh giá QA)</h2>
         <p class="subtitle">
-          Triển khai theo nguyên tắc <em>một lượt làm việc — một task độc lập</em>, giữ tách biệt rõ ràng giữa nhật ký trong <code>specs/</code> và mã nguồn thực thi trong <code>src/</code>, <code>public/</code>, <code>tests/</code>.
+          Triển khai theo nguyên tắc <em>một lượt làm việc — một task độc lập</em>. Nhật ký nằm trong <code>specs/</code>; mã nằm trong <code>src/</code> và <code>public/</code>; test tích hợp nằm trong <code>tests/</code>; case(s) e2e nằm trong <code>e2e/</code>.
         </p>
       </div>
 
-      <div class="slide-body" style="gap:10px;">
-        <table class="data-table">
+      <div class="slide-body" style="gap:6px;">
+        <table class="data-table dense">
           <thead>
             <tr>
               <th style="width:10%;">Bước</th>
-              <th style="width:23%;">Input chính</th>
-              <th style="width:25%;">Xử lý của AI (Process)</th>
-              <th style="width:28%;">Output Files thực tế trong Repo</th>
+              <th style="width:30%;">Input chính</th>
+              <th style="width:22%;">Xử lý của AI (Process)</th>
+              <th style="width:24%;">Output Files thực tế trong Repo</th>
               <th style="width:14%;">Giám sát</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td>C1–C2<br><span class="small">Plan &amp; Context</span></td>
-              <td>5 file thiết kế đã chốt, <code>traceability.md</code>, <code>SR01/04/07</code>, mã nguồn hiện hữu.</td>
+              <td>C1: <code>01-requirements/</code>, <code>02-design/</code> đã chốt, <code>10-nguyen-tac…</code>. C2: <code>task-plan.md</code>, thiết kế đã chốt, baseline <code>01/02/08</code>, <code>doc/data-model.md</code>, <code>backend-flows.md</code>, <code>doc/adr/</code>, mã task đụng.</td>
               <td>Phân rã 34 task (<code>T01–T34</code>) theo thứ tự lớp; trích xuất <code>development-context.md</code> riêng cho từng task.</td>
               <td><code>03-plan/task-plan.md</code><br><code>03-plan/tasks/T01..T34/development-context.md</code></td>
               <td><span class="badge hitl">HITL</span> Chọn thứ tự task, đóng mục Cần xác nhận.</td>
             </tr>
             <tr>
               <td>C3<br><span class="small">Viết mã (T01–T19)</span></td>
-              <td><code>development-context.md</code> đã chốt của từng task và quy ước code dự án.</td>
+              <td><code>development-context.md</code> đã chốt, mã hiện có trong <code>src/</code> và <code>public/</code>, ràng buộc <code>10-nguyen-tac-va-rang-buoc.md</code>.</td>
               <td>Sinh migration, repository SQL tham số hóa, service, routes và giao diện thuần theo đúng phạm vi task.</td>
               <td><code>src/db/migrate.js</code> · <code>waitlistRepository.js</code><br><code>waitlistService.js</code> · <code>waitlist.routes.js</code> · <code>server.js</code><br><code>public/index.html</code> · <code>public/js/{main,state,views/*}.js</code></td>
               <td><span class="badge hitl">HITL</span> Đọc diff chỗ đụng luồng cũ, chốt coding-log.</td>
             </tr>
             <tr>
               <td>C4<br><span class="small">Kiểm thử (T01, T20–T34)</span></td>
-              <td>Mã vừa viết, bộ AC của task và DB thật <code>localhost:55432/medbook</code>.</td>
+              <td><code>development-context.md</code> đã chốt, mã vừa viết, <code>business-rules.md</code> và <code>acceptance-criteria.md</code> của task.</td>
               <td>Viết case(s) test theo hành vi quan sát được, chạy <code>npm test</code> và <code>npm run lint</code>, ghi nhận pass/fail.</td>
               <td><code>tests/waitlist-schema.test.js</code> · <code>waitlist-http.js</code><br>15 file <code>tests/waitlist-*.test.js</code><br><code>03-plan/tasks/T01..T34/unit-test-report.md</code></td>
               <td><span class="badge hitl">HITL</span> Duyệt case(s) mới<br><span class="badge hotl">HOTL</span> Chạy test/lint</td>
             </tr>
             <tr>
               <td>C5–C6<br><span class="small">Review &amp; Fix</span></td>
-              <td>Diff code, bộ test, nguyên tắc I–VIII và ràng buộc đồng thời/bảo mật.</td>
+              <td>C5 đính development context, mã, test, <code>business-rules.md</code>, <code>acceptance-criteria.md</code>, <code>10-nguyen-tac…</code>. C6 đính <code>review-report.md</code> đã có cột người quyết, cùng mã và test của task.</td>
               <td>C5 soát lỗi không sửa mã, ghi mức Critical/Major/Minor; C6 chỉ sửa đúng issue đã được duyệt và chạy lại test.</td>
               <td><code>03-plan/tasks/T01..T34/review-report.md</code><br>Bản sửa đã xác minh trong <code>src/</code> &amp; <code>tests/</code></td>
               <td><span class="badge hotl">HOTL</span> Cảnh báo<br><span class="badge hitl">HITL</span> Duyệt sửa</td>
             </tr>
             <tr>
               <td>C7<br><span class="small">Handoff Gate</span></td>
-              <td>Toàn bộ 4 hồ sơ trước (context, coding-log, unit-test, review) của task.</td>
+              <td><code>task-plan.md</code>, <code>development-context.md</code>, <code>coding-log.md</code>, <code>unit-test-report.md</code>, <code>review-report.md</code>.</td>
               <td>Tổng hợp bằng chứng theo 6 tiêu chí, đề xuất PASS/FAIL với cột «Người quyết» để trống.</td>
               <td><code>03-plan/tasks/T01..T34/handoff.md</code><br>(34/34 task đạt quyết định PASS)</td>
               <td><span class="badge hitl">HITL</span> Chốt PASS mở Gate sang Phase D.</td>
             </tr>
             <tr>
               <td>D1–D2<br><span class="small">QA Scope &amp; Run</span></td>
-              <td>Toàn bộ 34 <code>handoff.md</code> đã PASS (<code>T01–T34</code>), <code>api.md</code>, mã đã bàn giao.</td>
-              <td>Lập QA Context, thực thi tích hợp + hợp đồng HTTP trên DB bài tập bằng lệnh <code>npm test</code> (concurrency=1).</td>
+              <td>D1: <code>01-requirements/</code>, <code>handoff.md</code> PASS, <code>api.md</code>, <code>coding-log.md</code>, <code>unit-test-report.md</code>. D2: <code>qa-context.md</code>, <code>api.md</code>, mã đã bàn giao, <code>acceptance-criteria.md</code>.</td>
+              <td>D1 lập QA context. D2 chỉ chạy hợp đồng HTTP và tích hợp. Case(s) e2e không thuộc D2.</td>
               <td><code>04-quality/qa-context.md</code><br><code>04-quality/test-execution-report.md</code> (104/104 pass)</td>
               <td><span class="badge hitl">HITL</span> Chọn loại test<br><span class="badge hotl">HOTL</span> Chạy suite</td>
             </tr>
             <tr>
+              <td>D6<br><span class="small">E2E</span></td>
+              <td><code>qa-context.md</code> đã chốt, <code>acceptance-criteria.md</code>, <code>business-rules.md</code>, <code>decision.md</code> đã chốt, mã giao diện trong <code>public/</code>.</td>
+              <td>Phân lối AC, sinh case(s) Playwright (đăng nhập qua form, hai vai thì hai phiên). Không ghi đè case(s) đã có bước bấm.</td>
+              <td><code>e2e/waitlist.spec.js</code> (40 cases)<br><code>vong-t02-t34/e2e-execution-report.md</code> · 40 pass / 0 fail</td>
+              <td><span class="badge hitl">HITL</span> Phân lối, tick verify<br><span class="badge hotl">HOTL</span> Chạy lại suite</td>
+            </tr>
+            <tr>
               <td>D3–D4<br><span class="small">Phân tích &amp; Chốt</span></td>
-              <td>Báo cáo thực thi D2, kết quả 104 pass / 0 fail, kiểm thử trình duyệt thực tế.</td>
-              <td>Phân tích lỗi hồi quy (0 defect mở), đối chiếu từng AC 01–11 và đề xuất mức sẵn sàng.</td>
+              <td>D3: <code>test-execution-report.md</code>, <code>01-requirements/</code>, <code>handoff.md</code>. D4 thêm <code>qa-context.md</code>, <code>test-analysis-report.md</code>. Báo cáo e2e chốt sau, chưa được lấy.</td>
+              <td>D3 và D4 đã chốt trước khi có D6: 0 defect trên <code>npm test</code>, mức sẵn sàng kèm rủi ro đã biết. Chưa cộng 40 cases e2e.</td>
               <td><code>04-quality/test-analysis-report.md</code><br><code>04-quality/qa-assessment.md</code></td>
               <td><span class="badge hitl">HITL</span> Chốt «Sẵn sàng với rủi ro đã biết».</td>
             </tr>
@@ -1005,7 +1019,7 @@
         <!-- Visual strip of phases -->
         <div class="card soft" style="padding:12px 16px;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:9px;">
-            <span style="font-size:11.5px; font-weight:700; color:var(--ink); text-transform:uppercase; letter-spacing:0.05em;">Bản đồ mức giám sát trên 24 bước quy trình (A1 → D4)</span>
+            <span style="font-size:11.5px; font-weight:700; color:var(--ink); text-transform:uppercase; letter-spacing:0.05em;">Bản đồ mức giám sát trên 24 bước (A1 → D4, thêm D6)</span>
             <div style="display:flex; gap:14px; font-size:11.5px;">
               <span><span class="badge hitl">HITL</span> Con người duyệt trước khi dùng</span>
               <span><span class="badge hotl">HOTL</span> AI tự chạy · Người giám sát &amp; can thiệp khi cảnh báo</span>
@@ -1033,12 +1047,12 @@
             <div style="background:#fff; border:1px solid var(--border); border-radius:6px; padding:8px 10px;">
               <div class="small" style="font-weight:600; color:var(--ink); margin-bottom:5px;">Phase D · Kiểm thử</div>
               <div style="display:flex; gap:4px; flex-wrap:wrap;">
-                <span class="badge hitl">D1</span><span class="badge hotl">D2*</span><span class="badge hitl">D3</span><span class="badge hitl">D4</span>
+                <span class="badge hitl">D1</span><span class="badge hotl">D2*</span><span class="badge hotl">D6*</span><span class="badge hitl">D3</span><span class="badge hitl">D4</span>
               </div>
             </div>
           </div>
           <p class="small" style="margin-top:7px;">
-            * Ghi chú: Tại <code>C4</code> và <code>D2</code>, việc thiết kế case(s) test mới vẫn là <strong>HITL</strong> để đảm bảo truy vết về AC; sau khi case(s) đã duyệt, việc chạy lặp lại <code>npm test</code> và <code>npm run lint</code> chuyển sang <strong>HOTL</strong>. Tại <code>C5</code>, AI gắn cảnh báo tự động (HOTL), còn quyết định chấp nhận sửa và merge thuộc về kỹ sư (HITL).
+            * Ghi chú: Tại <code>C4</code>, <code>D2</code> và <code>D6</code>, việc thiết kế case(s) mới vẫn là <strong>HITL</strong> để mỗi case(s) trỏ về một AC. Sau khi case(s) đã duyệt, chạy lại <code>npm test</code>, <code>npm run lint</code> hoặc <code>npm run test:e2e</code> chuyển sang <strong>HOTL</strong>. Sinh lại D6 không ghi đè case(s) đã có bước bấm. Tại <code>C5</code>, AI gắn cảnh báo tự động (HOTL), còn quyết định chấp nhận sửa thuộc về kỹ sư (HITL).
           </p>
         </div>
 
@@ -1055,7 +1069,7 @@
           <div class="card accent-slate" style="display:flex; flex-direction:column; gap:8px;">
             <h3>3 Hoạt động chuyển sang Human-on-the-Loop (HOTL)</h3>
             <ul class="list">
-              <li><strong>Thực thi hồi quy tự động (<code>npm test</code> &amp; <code>npm run lint</code>):</strong> Chạy liên tục trên DB test cô lập sau mỗi lượt chỉnh sửa code; kỹ sư chỉ can thiệp khi kết quả đỏ hoặc phát hiện lệnh trỏ nhầm môi trường.</li>
+              <li><strong>Thực thi hồi quy tự động (<code>npm test</code>, <code>npm run test:e2e</code> &amp; <code>npm run lint</code>):</strong> Chạy trên cùng DB bài tập sau mỗi lượt chỉnh sửa; kỹ sư chỉ can thiệp khi kết quả đỏ hoặc lệnh trỏ nhầm môi trường. <code>@playwright/test</code> chỉ là devDependency.</li>
               <li><strong>Quét cảnh báo review theo 8 nguyên tắc cố định:</strong> AI tự động rà soát SQL nối chuỗi, thay đổi <code>slots.status</code> ngoài giao dịch, rò rỉ câu lỗi PostgreSQL hoặc đề xuất thêm dependency trái ADR.</li>
               <li><strong>Sinh bản nháp cấu trúc từ Spec đã khóa:</strong> AI tự động tạo boilerplate repository, route, nhật ký <code>coding-log.md</code> và bảng mô tả trường dữ liệu trực tiếp từ <code>api.md</code> và <code>blueprint.md</code> đã chốt.</li>
             </ul>
@@ -1166,17 +1180,17 @@
     <section class="slide" data-title="Kết quả Đối chiếu AC & Kiểm thử">
       <div class="slide-header">
         <div class="kicker">Phần 4 · Outcome &amp; Verification</div>
-        <h2>Đối chiếu Acceptance Criteria và kết quả thực thi bộ kiểm thử (0 lỗi hồi quy)</h2>
+        <h2>Đối chiếu Acceptance Criteria: 104 cases tích hợp và 40 cases e2e (0 lỗi hồi quy)</h2>
         <p class="subtitle">
-          Báo cáo đánh giá chất lượng trong <code>04-quality/</code> xác nhận toàn bộ 104 case(s) test pass trên PostgreSQL 16 (<code>--test-concurrency=1</code>), <code>npm run lint</code> sạch, và giữ nguyên 14 test tích hợp của hệ thống cũ.
+          <code>npm test</code> giữ 104/104 trên PostgreSQL 16 (<code>--test-concurrency=1</code>), gồm 14 test cũ. <code>npm run test:e2e</code> thêm 40/40 cases Playwright, một luồng Chromium, cùng <code>DATABASE_URL</code>. <code>npm run lint</code> sạch.
         </p>
       </div>
 
-      <div class="slide-body">
+      <div class="slide-body" style="gap:4px;">
         <div class="grid cols-4" style="flex:none;">
           <div class="metric-card">
-            <div class="metric-val ok">104 / 104</div>
-            <div class="metric-lbl">Tổng case(s) kiểm thử pass (<code>npm test</code>): 14 cũ + 22 schema + 68 HTTP/tích hợp.</div>
+            <div class="metric-val ok">104 + 40</div>
+            <div class="metric-lbl"><code>npm test</code>: 14 cũ + 22 schema + 68 HTTP. <code>npm run test:e2e</code>: 40 cases bấm trên màn.</div>
           </div>
           <div class="metric-card">
             <div class="metric-val ok">14 / 14</div>
@@ -1231,18 +1245,23 @@
                 </tr>
                 <tr>
                   <td>Schema &amp; Concurrency</td>
-                  <td><code>waitlist-schema.test.js</code> (4 case(s) insert song song)</td>
-                  <td><span class="badge ok">Pass · 22 case(s)</span></td>
+                  <td><code>waitlist-schema.test.js</code> (4 cases insert song song)</td>
+                  <td><span class="badge ok">Pass · 22 cases</span></td>
                 </tr>
                 <tr>
                   <td>HT-API-01 – HT-API-16</td>
                   <td><code>tests/api.test.js</code> (Hồi quy hệ thống cũ)</td>
-                  <td><span class="badge ok">Pass · 14 case(s)</span></td>
+                  <td><span class="badge ok">Pass · 14 cases</span></td>
                 </tr>
                 <tr>
                   <td>AC-10.10 &amp; AC-10.17</td>
-                  <td><code>waitlist-tradeoff.test.js</code> (Xem mục ghi nhận bên phải)</td>
+                  <td><code>waitlist-tradeoff.test.js</code> và case(s) D6 của AC-10.17</td>
                   <td><span class="badge warn">Rủi ro đã biết</span></td>
+                </tr>
+                <tr>
+                  <td>Then nhìn thấy trên màn</td>
+                  <td><code>e2e/waitlist.spec.js</code> (40 cases, US-01..US-11)</td>
+                  <td><span class="badge ok">Pass · 40/40</span></td>
                 </tr>
               </tbody>
             </table>
@@ -1252,15 +1271,15 @@
             <div class="card accent-warn" style="flex:1;">
               <h3>Kết luận D4: Sẵn sàng với rủi ro đã biết</h3>
               <ul class="list">
-                <li><strong>Đánh đổi <code>AC-10.17</code> / <code>WL-BR-28</code>:</strong> Suất đang có đề xuất <code>open</code> vẫn giữ trạng thái <code>available</code> và <code>HT-API-12</code> vẫn trả 201 nhằm bảo toàn nguyên vẹn 16 API cũ (đã được kiểm chứng trong <code>waitlist-tradeoff.test.js</code>).</li>
-                <li><strong><code>AC-10.10</code> chưa đi qua HTTP:</strong> Ràng buộc <code>CHECK</code> trên cột <code>appointments.type</code> của DB chặn giá trị lạ trước tầng ứng dụng; nhánh kiểm tra trong service vẫn tồn tại.</li>
-                <li><strong>Kiểm thử trình duyệt (<code>localhost:4311</code>):</strong> Đã xác minh bệnh nhân An ghi danh bác sĩ 6 thấy toast «Đã ghi danh» và nhân viên Mai thấy mức «Thường» cùng 3 nút đổi mức; chưa bấm thử nút Gỡ, Chấp nhận, Từ chối trực tiếp trên UI.</li>
+                <li><strong>Đánh đổi <code>AC-10.17</code> / <code>WL-BR-28</code>:</strong> Suất đang có đề xuất <code>open</code> vẫn <code>available</code> và <code>HT-API-12</code> vẫn trả 201. Case(s) HTTP và case(s) e2e đều khóa đúng đánh đổi này: người khác vẫn bấm được «Giữ chỗ», đề xuất không đóng.</li>
+                <li><strong><code>AC-10.10</code> không lên trình duyệt:</strong> Form chỉ có trực tiếp và online. Ràng buộc <code>CHECK</code> của DB cũng chặn giá trị lạ trước tầng ứng dụng. Case(s) này giữ ở bộ <code>npm test</code>.</li>
+                <li><strong>D6 phân ba lối:</strong> 40 Then nhìn thấy trên màn thì bấm (gồm Gỡ, Chấp nhận, Từ chối). Đồng thời, đúng một thời điểm hết hạn, và payload form không tạo được thì giữ test cũ. <code>US-12</code>…<code>US-16</code> bỏ qua.</li>
               </ul>
             </div>
 
             <div class="card soft">
-              <h3>Khuyến nghị duy trì hồi quy (D3)</h3>
-              <p>Giữ cố định cờ <code>--test-concurrency=1</code> trong <code>package.json</code> để các file test không <code>TRUNCATE</code> chéo nhau trên cùng DB test và luôn chạy toàn bộ 104 case(s) trước khi merge.</p>
+              <h3>Khuyến nghị duy trì hồi quy</h3>
+              <p>Giữ <code>--test-concurrency=1</code> cho <code>npm test</code> và một luồng cho <code>npm run test:e2e</code>. Hai lệnh dùng cùng DB bài tập; mỗi case(s) e2e reset dữ liệu trước khi bấm. Báo cáo D6 đã <code>Đã chốt</code>; lượt D3 kế tính 40 cases này vào bằng chứng.</p>
             </div>
           </div>
         </div>
@@ -1309,10 +1328,10 @@
           <div class="card accent-ok">
             <h3>3. Kiểm thử phải truy về AC và chạy trên hạ tầng thật, không tin bản nháp</h3>
             <p style="margin-bottom:8px;">
-              Các lỗi quan trọng nhất (như hành vi <code>CHECK</code> với giá trị <code>NULL</code> ở <code>T01</code> hay tranh chấp đồng thời ở <code>SR01</code>) chỉ lộ ra khi chạy test tích hợp thật trên PostgreSQL 16 với dữ liệu đồng thời, không lộ ra khi chỉ đọc code.
+              Các lỗi quan trọng nhất (như hành vi <code>CHECK</code> với giá trị <code>NULL</code> ở <code>T01</code> hay tranh chấp đồng thời ở <code>SR01</code>) chỉ lộ ra khi chạy test trên PostgreSQL 16. Then nhìn thấy trên màn thì kiểm bằng Playwright; ràng buộc dữ liệu và hai thao tác cùng lúc vẫn nằm ở <code>npm test</code>.
             </p>
             <p class="small">
-              <strong>Áp dụng tiếp:</strong> Duy trì yêu cầu mỗi case(s) test phải gắn mã AC/BR cụ thể và chạy đầy đủ bộ hồi quy cũ trong cùng một lệnh <code>npm test</code>.
+              <strong>Áp dụng tiếp:</strong> Mỗi case(s) gắn mã AC. Không thay bộ test đã có ở C4 và D2 bằng case(s) e2e. Sinh lại D6 chỉ cập nhật case(s) còn chưa có bước bấm.
             </p>
           </div>
 
@@ -1322,7 +1341,7 @@
               AI sinh nhanh 818 dòng service, 376 dòng repository và 16 file test khi đặc tả đã khóa, trong khi con người tập trung toàn lực vào 3 Gates quyết định: luật nghiệp vụ, ranh giới kiến trúc và bằng chứng bàn giao QA.
             </p>
             <p class="small">
-              <strong>Áp dụng tiếp:</strong> Mở rộng tự động hóa HOTL cho kiểm thử E2E trên trình duyệt ở các vòng sau (khi đã hoàn thiện <code>US-12..US-16</code> và mở Phase E).
+              <strong>Áp dụng tiếp:</strong> D6 của <code>US-01</code>…<code>US-11</code> đã có 40 cases và đã <code>Đã chốt</code>. Chạy lại suite là HOTL. <code>US-12</code>…<code>US-16</code> và Phase E vẫn để vòng sau.
             </p>
           </div>
         </div>
@@ -1331,7 +1350,7 @@
           <div>
             <strong style="font-size:13px; color:var(--navy);">Hướng đi tiếp theo trên MedBook:</strong>
             <span style="font-size:12.8px; color:var(--ink-2); margin-left:6px;">
-              (1) Hoàn thiện kịch bản kiểm thử UI đầu cuối cho Gỡ/Chấp nhận/Từ chối ·
+              (1) D6 đã <code>Đã chốt</code>; D3 tính 40 cases e2e vào bằng chứng ·
               (2) Đưa <code>US-12</code> và <code>US-16</code> (Should) vào vòng lặp SDD kế tiếp ·
               (3) Mở Phase E (Retrospective &amp; Governance) trong <code>specs/process/quy-trinh.md</code>.
             </span>

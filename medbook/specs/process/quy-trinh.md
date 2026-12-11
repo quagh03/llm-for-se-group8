@@ -687,7 +687,7 @@ Sau khi sửa, chạy lại lệnh test của dự án. Ghi vào review-report.m
 
 ## 7. Pha D — Kiểm thử
 
-Chạy khi mọi task định đưa vào vòng này đã có `handoff.md` `Đã chốt` với quyết định người là PASS. Kiểm thử đúng phạm vi các task đó, không mở sang phần chức năng chưa bàn giao.
+Chạy khi mọi task định đưa vào vòng này đã có `handoff.md` `Đã chốt` với quyết định người là PASS. Kiểm thử đúng phạm vi các task đó, không mở sang phần chức năng chưa bàn giao. Bước D6 chỉ chạy khi người đã chọn loại đầu cuối ở D1. Không chọn thì D3 chạy ngay sau D2.
 
 ### D1 — Ngữ cảnh kiểm thử
 
@@ -703,7 +703,7 @@ Chạy khi mọi task định đưa vào vòng này đã có `handoff.md` `Đã 
 ```text
 Lập ngữ cảnh kiểm thử cho đúng phần đã bàn giao. Không tóm tắt cả hệ thống. Không thiết kế ca kiểm thử.
 
-Gồm: phần chức năng sẽ kiểm, thành phần cần kiểm, quy tắc và tiêu chí cần xác minh, luồng và chỗ nối quan trọng, rủi ro cần ưu tiên, loại kiểm thử đề xuất (hợp đồng, tích hợp, đầu cuối). Cột "Người chọn loại kiểm thử" để trống.
+Gồm: phần chức năng sẽ kiểm, thành phần cần kiểm, quy tắc và tiêu chí cần xác minh, luồng và chỗ nối quan trọng, rủi ro cần ưu tiên, loại kiểm thử đề xuất (hợp đồng, tích hợp, đầu cuối). Cột "Người chọn loại kiểm thử" để trống. Nếu đề xuất đầu cuối, ghi rằng bước D6 sẽ phân từng tiêu chí thành trình duyệt, giữ test đã có, hoặc bỏ qua.
 
 Thiếu thông tin thì ghi Cần xác nhận, không giả định.
 ```
@@ -726,7 +726,7 @@ Thiếu thông tin thì ghi Cần xác nhận, không giả định.
 **Thêm vào prompt**
 
 ```text
-Thiết kế và thực hiện đúng loại kiểm thử người đã chọn trong qa-context.md. Không viết ca ngoài phạm vi đó.
+Thiết kế và thực hiện đúng loại kiểm thử người đã chọn trong qa-context.md, trừ loại đầu cuối. Loại đầu cuối thuộc bước D6. Không viết ca ngoài phạm vi đó.
 
 Mỗi ca: mục tiêu, quy tắc hoặc tiêu chí căn cứ, dữ liệu hoặc điều kiện ban đầu, kết quả kỳ vọng.
 
@@ -739,13 +739,56 @@ Chạy bằng lệnh và môi trường trong hồ sơ dự án. test-execution-
 - [ ] Người đã chạy hoặc đã xác nhận kết quả, không chỉ nhận báo cáo.
 - [ ] Fail được ghi là lỗi quan sát được, chưa kết luận sẵn sàng phát hành.
 
+### D6 — Kiểm thử đầu cuối trên trình duyệt
+
+| | |
+| --- | --- |
+| **Chạy khi** | D1 đã chốt và người đã chọn loại đầu cuối. D2 đã chốt |
+| **Vai** | Người kiểm thử |
+| **Đính kèm** | `qa-context.md` đã chốt, `acceptance-criteria.md`, `business-rules.md`, `decision.md` đã chốt, mã giao diện của phần đã bàn giao |
+| **Output** | Ca trong `{e2e}`, và `{quality}/e2e-execution-report.md` |
+
+Bỏ bước này khi người không chọn đầu cuối.
+
+**Thêm vào prompt**
+
+```text
+Sinh và chạy kiểm thử đầu cuối trên trình duyệt cho đúng phần đã bàn giao. Không thay bộ test hợp đồng và tích hợp đã có ở C4 và D2. Không viết ca cho story ngoài phạm vi vòng này. (playwright)
+
+Đọc acceptance-criteria.md đã chốt. Lập bảng phân lối, mỗi tiêu chí một dòng: mã AC, story, Given, When, Then, và một trong ba lối.
+
+Ở mỗi test case thì comment AC/BL/Flow nó cần phải cover là gì, và comment ở từng step nó đang thực hiện hành động gì tất nhiên là đủ để hiểu (không nên quá dài dòng)
+
+Trình duyệt: Then là việc người dùng nhìn thấy trên màn. Gồm dòng đang chờ, tên đích, mức ưu tiên, đề xuất, hạn, câu thông báo, và nút người bấm.
+
+Giữ test đã có: Then là ràng buộc dữ liệu, hai thao tác cùng lúc, đúng một thời điểm không bấm được trên màn, hoặc một giá trị mà giao diện không tạo ra.
+
+Bỏ qua: story người đã xếp ngoài phạm vi bản này. Then mà decision.md đã đổi thì không kiểm Then gốc. Nếu vẫn đưa lên trình duyệt, ca phải khẳng định đúng đánh đổi đã chốt.
+
+Sinh file ca từ bảng phân lối. Tên ca mang mã AC. Ca chưa có bước bấm thì đánh dấu chưa viết. Sinh lại chỉ cập nhật bảng phân lối và các ca còn đánh dấu chưa viết. Không ghi đè ca đã có bước bấm.
+
+Bước bấm theo When. Kết quả kiểm theo phần Then nhìn thấy được. Đăng nhập qua giao diện của ứng dụng. Một ca có hai vai thì hai phiên trình duyệt.
+
+Chạy bằng {e2e_command}, một luồng, trên cơ sở dữ liệu của {test_command}. Mỗi ca đặt lại dữ liệu trước khi chạy.
+
+e2e-execution-report.md gồm: bảng phân lối, ca Pass, ca Fail, ca còn chưa viết bước bấm, tiêu chí đã xác minh trên trình duyệt, tiêu chí cố ý không đưa lên trình duyệt và lý do.
+```
+
+**Verify**
+
+- [ ] Mỗi ca trình duyệt trỏ về một tiêu chí trong phạm vi đã bàn giao.
+- [ ] Không có ca cho story người đã xếp ngoài phạm vi.
+- [ ] Ca của một Then đã bị `decision.md` đổi khóa đúng đánh đổi đã chốt.
+- [ ] Ca đồng thời, đúng một thời điểm, và dữ liệu mà giao diện không tạo được vẫn nằm ở bộ test của C4 hoặc D2.
+- [ ] `{e2e_command}` đã chạy. Fail được ghi là lỗi nhìn thấy trên màn, chưa kết luận sẵn sàng phát hành.
+
 ### D3 — Phân tích kết quả
 
 | | |
 | --- | --- |
-| **Chạy khi** | D2 đã chốt |
+| **Chạy khi** | D2 đã chốt. Nếu D1 đã chọn đầu cuối thì D6 cũng đã chốt |
 | **Vai** | Người dẫn kiểm thử. Chưa kết luận sẵn sàng phát hành |
-| **Đính kèm** | `test-execution-report.md`, hồ sơ yêu cầu đã chốt, handoff của các task trong vòng |
+| **Đính kèm** | `test-execution-report.md`, `e2e-execution-report.md` nếu có, hồ sơ yêu cầu đã chốt, handoff của các task trong vòng |
 | **Output** | `{quality}/test-analysis-report.md` |
 
 **Thêm vào prompt**
@@ -754,7 +797,7 @@ Chạy bằng lệnh và môi trường trong hồ sơ dự án. test-execution-
 Phân tích kết quả kiểm thử. Không kết luận sẵn sàng phát hành.
 
 Nếu có lỗi: mức Critical / Cao / Vừa / Thấp, quy tắc hoặc tiêu chí bị ảnh hưởng, nguyên nhân có thể, hướng xử lý, test hồi quy cần có sau khi sửa.
-Nếu không có lỗi: tóm tắt bằng chứng cho thấy phần đã bàn giao đạt phạm vi kiểm thử, và liệt kê phần chưa kiểm.
+Nếu không có lỗi: tóm tắt bằng chứng cho thấy phần đã bàn giao đạt phạm vi kiểm thử, và liệt kê phần chưa kiểm. Nếu có e2e-execution-report.md, tính ca trình duyệt vào bằng chứng. Ca còn chưa viết bước bấm nằm ở phần chưa kiểm.
 
 Gồm: tóm tắt chạy test, lỗi, mức ảnh hưởng, nguyên nhân có thể, khuyến nghị hồi quy, việc còn mở.
 ```
@@ -771,13 +814,13 @@ Gồm: tóm tắt chạy test, lỗi, mức ảnh hưởng, nguyên nhân có th
 | --- | --- |
 | **Chạy khi** | D3 đã chốt |
 | **Vai** | Người dẫn kiểm thử. Chỉ tổng hợp bằng chứng |
-| **Đính kèm** | `qa-context.md`, `test-execution-report.md`, `test-analysis-report.md`, các handoff của vòng |
+| **Đính kèm** | `qa-context.md`, `test-execution-report.md`, `e2e-execution-report.md` nếu có, `test-analysis-report.md`, các handoff của vòng |
 | **Output** | `{quality}/qa-assessment.md` |
 
 **Thêm vào prompt**
 
 ```text
-Tổng hợp bằng chứng kiểm thử của phần đã bàn giao. Với từng quy tắc hoặc tiêu chí đã nằm trong phạm vi: đã xác minh chưa, bằng chứng nào, rủi ro hoặc hạn chế còn lại.
+Tổng hợp bằng chứng kiểm thử của phần đã bàn giao. Với từng quy tắc hoặc tiêu chí đã nằm trong phạm vi: đã xác minh chưa, bằng chứng nào, rủi ro hoặc hạn chế còn lại. Tiêu chí xác minh trên trình duyệt lấy bằng chứng từ e2e-execution-report.md khi file đó có.
 
 Đề xuất một trong ba: Sẵn sàng cho bước tiếp / Sẵn sàng với rủi ro đã biết / Chưa sẵn sàng. Nêu căn cứ. Cột "Người quyết" để trống. Không nâng đề xuất thành quyết định.
 ```
@@ -823,7 +866,7 @@ Pha C chỉ mở khi đủ các điều sau:
 - Không còn finding mức Cao hoặc rủi ro mức Cao của pha B chưa có quyết định của người.
 - Mọi câu `Cần xác nhận` mà task sắp làm sẽ phải thực thi đã được người trả lời, hoặc được ghi là ngoài phạm vi bản này.
 
-Pha D chỉ mở cho những task có `handoff.md` đã chốt với quyết định PASS.
+Pha D chỉ mở cho những task có `handoff.md` đã chốt với quyết định PASS. Trong pha D, bước D6 chỉ mở khi người đã chọn loại đầu cuối.
 
 Pha E chưa có bước. Khi mở, thêm bước vào mục 9 theo đúng khuôn mục 2. Giữ nguyên ID của pha A, B, C, D.
 
@@ -866,6 +909,9 @@ Phụ lục không phải một phần của chuẩn. Repo khác thay cả phụ
 | `{source}` | `src/`, `public/` |
 | `{tests}` | `tests/` |
 | `{test_command}` | `npm test`, với `DATABASE_URL` người đã đặt cho cơ sở dữ liệu bài tập |
+| `{e2e}` | `e2e/` |
+| `{e2e_command}` | `npm run test:e2e`, cùng `DATABASE_URL` với `{test_command}` |
+| Công cụ đầu cuối | Playwright (`@playwright/test`), một trình duyệt Chromium, một luồng. Đăng nhập qua form. Hai vai thì hai phiên trình duyệt. Ca chưa viết bước bấm dùng `test.fixme`. Sinh lại không ghi đè ca đã có bước bấm |
 | Chỗ nộp | `doc/wb-doc/bai-nop/<đợt>/` — chỉ bản rút, không chứa file làm việc |
 
 Thẻ feature của chức năng đang học, khi bắt đầu thì ghi vào `specs/features/waitlist/brief.md`:

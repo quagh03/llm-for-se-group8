@@ -1,4 +1,6 @@
 node_modules/
+test-results/
+playwright-report/
 
 # Biến môi trường thật — chỉ commit .env.example
 .env
