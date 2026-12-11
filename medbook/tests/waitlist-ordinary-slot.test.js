@@ -39,6 +39,37 @@ test("AC-11.2 exhausted is the message when everyone has declined", async () => 
   assert.equal(slotRow[0].status, "available");
 });
 
+test("AC-11.2 a decline plus a skipped overlap is exhausted, not no candidate", async () => {
+  await joinWaitlist(3, { doctorId: 1 });
+  await joinWaitlist(4, { doctorId: 1 });
+  const blocking = await createSlot({
+    doctorId: 2,
+    date: "2099-07-01",
+    startTime: "09:00",
+    endTime: "09:30",
+  });
+  const booked = await request("/api/appointments", {
+    method: "POST",
+    headers: headers(4),
+    body: JSON.stringify({ slotId: blocking.id, type: "in_person" }),
+  });
+  assert.equal(booked.response.status, 201);
+  const slot = await createSlot({ date: "2099-07-01", startTime: "09:00", endTime: "09:30" });
+  const appointmentId = await bookAndCancel(slot.id);
+  const first = await activate(appointmentId, 2);
+  assert.equal(first.body.data.offer.patientId, 2);
+  const offer = first.body.data.offer;
+  const declined = await request(`/api/waitlist-offers/${offer.id}/respond`, {
+    method: "POST",
+    headers: headers(3),
+    body: JSON.stringify({ choice: "từ chối" }),
+  });
+  assert.equal(declined.response.status, 200);
+  const staff = await request("/api/waitlist", { headers: headers(2) });
+  assert.ok(staff.body.data.messages.some((item) => item.kind === "exhausted"));
+  assert.equal(staff.body.data.offers.some((item) => item.status === "open"), false);
+});
+
 test("AC-11.3 an open offer hides the two ordinary-slot sentences", async () => {
   await joinWaitlist(3, { doctorId: 1 });
   const slot = await createSlot({ date: "2099-02-03" });

@@ -12,6 +12,11 @@ test("AC-09.1 staff sees every active entry and the person being invited", async
   const staff = await request("/api/waitlist", { headers: headers(2) });
   assert.equal(staff.response.status, 200);
   assert.equal(staff.body.data.entries.length, 2);
+  assert.equal(staff.body.data.entries.find((entry) => entry.doctorId === 1).doctorName, "BS. Phạm Mạnh Hùng");
+  assert.equal(
+    staff.body.data.entries.find((entry) => entry.specializationId === 2).specializationName,
+    "Da liễu",
+  );
   const open = staff.body.data.offers.find((offer) => offer.status === "open");
   assert.equal(open.patientId, 1);
   assert.ok(open.patientName);
@@ -86,6 +91,8 @@ test("staff view contains the locked sentences", async () => {
   }
   const waitlist = view.slice(view.indexOf("export async function loadStaffWaitlist"));
   assert.equal(waitlist.includes("patientPhone"), false);
+  assert.equal(view.includes("doctorName"), true);
+  assert.equal(view.includes("specializationName"), true);
   assert.equal(waitlist.includes("waitlistCopy"), true);
   assert.equal(waitlist.includes("Khẩn"), true);
   assert.equal(page.includes('id="staffWaitlist"'), true);

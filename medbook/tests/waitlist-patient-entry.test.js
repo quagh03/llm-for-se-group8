@@ -7,7 +7,9 @@ test("AC-01.1 patient records one doctor and priority stays normal", async () =>
   assert.equal(created.response.status, 201);
   assert.equal(created.body.data.patientId, 1);
   assert.equal(created.body.data.doctorId, 1);
+  assert.equal(created.body.data.doctorName, "BS. Phạm Mạnh Hùng");
   assert.equal(created.body.data.specializationId, null);
+  assert.equal(created.body.data.specializationName, null);
   assert.equal(created.body.data.priority, "normal");
   assert.equal(created.body.data.status, "active");
   assert.match(created.body.data.recordedAt, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+07:00$/);
@@ -18,7 +20,9 @@ test("AC-01.2 patient records one specialization", async () => {
   const created = await joinWaitlist(1, { specializationId: 2 });
   assert.equal(created.response.status, 201);
   assert.equal(created.body.data.specializationId, 2);
+  assert.equal(created.body.data.specializationName, "Da liễu");
   assert.equal(created.body.data.doctorId, null);
+  assert.equal(created.body.data.doctorName, null);
   assert.equal(created.body.data.priority, "normal");
 });
 

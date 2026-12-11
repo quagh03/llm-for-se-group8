@@ -90,6 +90,13 @@ export async function cancelAppointment(id) {
   window.dispatchEvent(new CustomEvent("medbook:reload"));
 }
 
+function entryDestination(entry) {
+  if (entry.doctorName) return entry.doctorName;
+  if (entry.specializationName) return entry.specializationName;
+  if (entry.doctorId != null) return `Bác sĩ ${entry.doctorId}`;
+  return `Chuyên khoa ${entry.specializationId}`;
+}
+
 function priorityLabel(priority) {
   if (priority == null || priority === "normal") return "Thường";
   if (priority === "urgent") return "Khẩn";
@@ -137,10 +144,9 @@ export async function loadStaffWaitlist() {
   entries.innerHTML = data.entries.length
     ? data.entries
         .map((entry) => {
-          const dest = entry.doctorId != null ? `Bác sĩ ${entry.doctorId}` : `Chuyên khoa ${entry.specializationId}`;
           return `
             <article class="rail-card">
-              <span class="rail-title">${escapeHtml(entry.patientName)} · ${escapeHtml(dest)}</span>
+              <span class="rail-title">${escapeHtml(entry.patientName)} · ${escapeHtml(entryDestination(entry))}</span>
               <span class="rail-meta">${escapeHtml(priorityLabel(entry.priority))}</span>
               <button class="btn btn--quiet btn--sm" type="button" data-priority="urgent" data-entry="${escapeHtml(entry.id)}">Khẩn</button>
               <button class="btn btn--quiet btn--sm" type="button" data-priority="high" data-entry="${escapeHtml(entry.id)}">Ưu tiên</button>

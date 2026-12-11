@@ -39,6 +39,25 @@ test("AC-08.2 lowering urgent to normal lets the earlier normal entry go first",
   assert.equal(offer[0].patient_id, first.body.data.patientId);
 });
 
+test("AC-08.1 urgent beats high, and high beats a normal entry that waited longer", async () => {
+  const normal = await joinWaitlist(5, { doctorId: 1 });
+  const high = await joinWaitlist(4, { doctorId: 1 });
+  const urgent = await joinWaitlist(3, { doctorId: 1 });
+  assert.equal((await priority(urgent.body.data.id, "urgent")).body.data.priority, "urgent");
+  assert.equal((await priority(high.body.data.id, "high")).body.data.priority, "high");
+  const firstSlot = await createSlot({ date: "2099-07-02", startTime: "09:00", endTime: "09:30" });
+  const firstId = await bookAndCancel(firstSlot.id);
+  const first = await activate(firstId, 2);
+  assert.equal(first.body.data.offer.patientId, urgent.body.data.patientId);
+
+  assert.equal((await priority(urgent.body.data.id, "normal")).body.data.priority, "normal");
+  const secondSlot = await createSlot({ date: "2099-07-03", startTime: "09:00", endTime: "09:30" });
+  const secondId = await bookAndCancel(secondSlot.id, 6);
+  const second = await activate(secondId, 2);
+  assert.equal(second.body.data.offer.patientId, high.body.data.patientId);
+  assert.notEqual(second.body.data.offer.patientId, normal.body.data.patientId);
+});
+
 test("AC-08.3 a patient cannot set urgent", async () => {
   const created = await joinWaitlist(1, { doctorId: 1 });
   const denied = await priority(created.body.data.id, "urgent", 1);

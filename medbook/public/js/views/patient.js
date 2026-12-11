@@ -177,6 +177,20 @@ function targetOptions() {
   return [...doctors, ...specs].join("");
 }
 
+function priorityLabel(priority) {
+  if (priority == null || priority === "normal") return "Thường";
+  if (priority === "urgent") return "Khẩn";
+  if (priority === "high") return "Ưu tiên";
+  return priority;
+}
+
+function entryDestination(entry) {
+  if (entry.doctorName) return entry.doctorName;
+  if (entry.specializationName) return entry.specializationName;
+  if (entry.doctorId != null) return `Bác sĩ ${entry.doctorId}`;
+  return `Chuyên khoa ${entry.specializationId}`;
+}
+
 function offerOutcome(offer) {
   if (offer.status === "closed") {
     return waitlistCopy.closed[offer.closedReason] || "";
@@ -208,11 +222,10 @@ export async function loadPatientWaitlist() {
   entries.innerHTML = data.entries.length
     ? data.entries
         .map((entry) => {
-          const dest = entry.doctorId != null ? `Bác sĩ ${entry.doctorId}` : `Chuyên khoa ${entry.specializationId}`;
           return `
             <article class="rail-card">
-              <span class="rail-title">${escapeHtml(dest)}</span>
-              <span class="rail-meta">${escapeHtml(entry.priority || "")} · ${escapeHtml(entry.recordedAt)}</span>
+              <span class="rail-title">${escapeHtml(entryDestination(entry))}</span>
+              <span class="rail-meta">${escapeHtml(priorityLabel(entry.priority))} · ${escapeHtml(entry.recordedAt)}</span>
               <button class="btn btn--danger btn--sm" type="button" data-remove="${escapeHtml(entry.id)}">Gỡ</button>
             </article>`;
         })

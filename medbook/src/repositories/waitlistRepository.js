@@ -39,11 +39,14 @@ async function findEntryById(client, id) {
 async function findEntryForRead(client, id) {
   const result = await client.query(
     `select e.id, e.patient_id as "patientId", p.name as "patientName",
-            e.doctor_id as "doctorId", e.specialization_id as "specializationId",
+            e.doctor_id as "doctorId", d.name as "doctorName",
+            e.specialization_id as "specializationId", sp.name as "specializationName",
             e.priority, e.status,
             to_char(e.recorded_at at time zone 'Asia/Ho_Chi_Minh', 'YYYY-MM-DD"T"HH24:MI:SS') || '+07:00' as "recordedAt"
      from waitlist_entries e
      join patients p on p.id = e.patient_id
+     left join doctors d on d.id = e.doctor_id
+     left join specializations sp on sp.id = e.specialization_id
      where e.id = $1`,
     [id],
   );
@@ -289,11 +292,14 @@ async function findAppointmentForActivation(client, id) {
 async function listEntriesForRead(client, patientId) {
   const result = await client.query(
     `select e.id, e.patient_id as "patientId", p.name as "patientName",
-            e.doctor_id as "doctorId", e.specialization_id as "specializationId",
+            e.doctor_id as "doctorId", d.name as "doctorName",
+            e.specialization_id as "specializationId", sp.name as "specializationName",
             e.priority, e.status,
             to_char(e.recorded_at at time zone 'Asia/Ho_Chi_Minh', 'YYYY-MM-DD"T"HH24:MI:SS') || '+07:00' as "recordedAt"
      from waitlist_entries e
      join patients p on p.id = e.patient_id
+     left join doctors d on d.id = e.doctor_id
+     left join specializations sp on sp.id = e.specialization_id
      where e.status = 'active'
        and ($1::int is null or e.patient_id = $1)
      order by e.recorded_at, e.id`,

@@ -13,6 +13,7 @@ test("AC-03.1 patient sees only their entry, offer, and expiry", async () => {
   assert.equal(mine.response.status, 200);
   assert.equal(mine.body.data.entries.length, 1);
   assert.equal(mine.body.data.entries[0].patientId, 2);
+  assert.equal(mine.body.data.entries[0].doctorName, "BS. Phạm Mạnh Hùng");
   assert.equal(mine.body.data.offers.length, 1);
   assert.match(mine.body.data.offers[0].expiresAt, /\+07:00$/);
   assert.equal(mine.body.data.offers[0].patientMessageStatus, undefined);
@@ -82,6 +83,11 @@ test("patient view contains the locked outcome sentences", async () => {
     assert.equal(state.includes(sentence), true, sentence);
   }
   assert.equal(view.includes("waitlistCopy"), true);
+  assert.equal(view.includes("doctorName"), true);
+  assert.equal(view.includes("specializationName"), true);
+  assert.equal(view.includes("Thường"), true);
+  assert.equal(view.includes("Khẩn"), true);
+  assert.equal(view.includes("Ưu tiên"), true);
   assert.equal(view.includes("data-accept"), true);
   assert.equal(view.includes("data-decline"), true);
   assert.equal(view.includes("not_delivered"), false);

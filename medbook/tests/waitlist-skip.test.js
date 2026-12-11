@@ -75,7 +75,7 @@ test("AC-10.16 an active appointment on the slot stops selection", async () => {
   });
   const result = await activate(appointmentId, 2);
   assert.equal(result.body.data.offer, null);
-  assert.equal(result.body.data.message, null);
+  assert.equal(result.body.data.message.kind, "invalid_target");
   const kinds = await query(
     "select kind from waitlist_messages where source_appointment_id = $1",
     [appointmentId],

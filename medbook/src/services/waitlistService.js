@@ -177,7 +177,8 @@ async function selectOne(client, { sourceAppointmentId, slotId }) {
 
   const activeOnSlot = await waitlistRepository.listActiveAppointmentsOnSlot(client, slotId);
   if (activeOnSlot.length) {
-    return { offer: null, message: null, created: false, halted: true };
+    const message = await staffOnlyMessage(client, slotId, sourceAppointmentId, "invalid_target");
+    return { offer: null, message, created: false, halted: true };
   }
 
   if (slot.status !== "available") {
@@ -284,7 +285,7 @@ async function selectOne(client, { sourceAppointmentId, slotId }) {
   }
 
   if (!chosen) {
-    const kind = eligible.length > 0 && declinedCount === eligible.length ? "exhausted" : "no_candidate";
+    const kind = declinedCount > 0 ? "exhausted" : "no_candidate";
     const message = await staffOnlyMessage(client, slotId, sourceAppointmentId, kind);
     return { offer: null, message, created: false };
   }
