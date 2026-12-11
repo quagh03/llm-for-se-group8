@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Báo cáo Kỹ thuật · Feature Waitlist — SDD &amp; AI-assisted Workflow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --canvas: #E2E8F0;
+    --bg-soft: #F8FAFC;
+    --surface: #FFFFFF;
+    --ink: #0F172A;
+    --ink-2: #334155;
+    --ink-3: #64748B;
+    --border: #E2E8F0;
+    --border-strong: #CBD5E1;
+    --navy: #1E3A8A;
+    --navy-soft: #EFF6FF;
+    --navy-border: #BFDBFE;
+    --slate: #0284C7;
+    --slate-soft: #F0F9FF;
+    --slate-border: #BAE6FD;
+    --ok: #15803D;
+    --ok-soft: #F0FDF4;
+    --ok-border: #BBF7D0;
+    --warn: #B45309;
+    --warn-soft: #FFFBEB;
+    --warn-border: #FDE68A;
+    --muted: #F1F5F9;
+    --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: var(--canvas);
+    overflow: hidden;
+    font-family: var(--font-sans);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #progress-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    background: var(--navy);
+    transition: width 0.25s ease;
+    z-index: 30;
+  }
+
+  #viewport {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  #deck {
+    width: 1280px;
+    height: 720px;
+    position: relative;
+    transform-origin: center center;
+    flex: none;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    box-shadow: 0 8px 30px rgba(15, 23, 42, 0.08);
+    padding: 38px 52px 52px;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .slide.active { display: flex; }
+
+  .slide-header {
+    flex: none;
+    margin-bottom: 16px;
+  }
+
+  .kicker {
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--slate);
+    margin-bottom: 5px;
+  }
+
+  h1 {
+    font-size: 38px;
+    line-height: 1.18;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+  }
+
+  h2 {
+    font-size: 25px;
+    line-height: 1.24;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    margin-bottom: 5px;
+  }
+
+  h3 {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--navy);
+    margin-bottom: 7px;
+    letter-spacing: 0.005em;
+  }
+
+  .subtitle {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--ink-2);
+    max-width: 1120px;
+  }
+
+  p {
+    font-size: 13px;
+    line-height: 1.52;
+    color: var(--ink-2);
+  }
+
+  .small {
+    font-size: 11.8px;
+    line-height: 1.45;
+    color: var(--ink-3);
+  }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.86em;
+    background: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.5px 4px;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .mono {
+    font-family: var(--font-mono);
+  }
+
+  .slide-body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .grid {
+    display: grid;
+    gap: 14px;
+  }
+
+  .cols-2 { grid-template-columns: 1fr 1fr; }
+  .cols-3 { grid-template-columns: repeat(3, 1fr); }
+  .cols-4 { grid-template-columns: repeat(4, 1fr); }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 13px 15px;
+  }
+
+  .card.soft { background: var(--bg-soft); }
+  .card.accent-navy { border-left: 3px solid var(--navy); }
+  .card.accent-slate { border-left: 3px solid var(--slate); }
+  .card.accent-ok { border-left: 3px solid var(--ok); }
+  .card.accent-warn { border-left: 3px solid var(--warn); }
+
+  .metric-card {
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 13px 16px;
+  }
+
+  .metric-val {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--navy);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .metric-val.ok { color: var(--ok); }
+  .metric-val.slate { color: var(--slate); }
+
+  .metric-lbl {
+    font-size: 12px;
+    color: var(--ink-2);
+    margin-top: 5px;
+    line-height: 1.4;
+  }
+
+  ul.list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  ul.list li {
+    font-size: 12.8px;
+    line-height: 1.48;
+    color: var(--ink-2);
+    padding-left: 14px;
+    position: relative;
+  }
+
+  ul.list li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 7.5px;
+    width: 5px;
+    height: 5px;
+    border-radius: 1px;
+    background: var(--slate);
+  }
+
+  table.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11.7px;
+    line-height: 1.38;
+  }
+
+  table.data-table th {
+    text-align: left;
+    font-size: 10.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ink-3);
+    background: var(--bg-soft);
+    padding: 6.5px 8px;
+    border-bottom: 1.5px solid var(--border-strong);
+  }
+
+  table.data-table td {
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    color: var(--ink-2);
+  }
+
+  table.data-table tr:last-child td {
+    border-bottom: none;
+  }
+
+  table.data-table.compact { font-size: 11.2px; line-height: 1.32; }
+  table.data-table.compact th { padding: 4px 8px; }
+  table.data-table.compact td { padding: 3.5px 8px; }
+  table.data-table.dense { font-size: 10.7px; line-height: 1.28; }
+  table.data-table.dense th { padding: 3px 6px; }
+  table.data-table.dense td { padding: 2px 6px; }
+
+  table.data-table td:first-child {
+    color: var(--ink);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  table.data-table code {
+    font-size: 10.4px;
+    white-space: normal;
+    word-break: break-word;
+  }
+
+  .badge {
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 1.5px 7px;
+    border-radius: 999px;
+    border: 1px solid;
+    white-space: nowrap;
+    line-height: 1.4;
+  }
+
+  .badge.hitl { color: var(--navy); background: var(--navy-soft); border-color: var(--navy-border); }
+  .badge.hotl { color: var(--slate); background: var(--slate-soft); border-color: var(--slate-border); }
+  .badge.ok { color: var(--ok); background: var(--ok-soft); border-color: var(--ok-border); }
+  .badge.warn { color: var(--warn); background: var(--warn-soft); border-color: var(--warn-border); }
+  .badge.neutral { color: var(--ink-3); background: var(--muted); border-color: var(--border-strong); }
+
+  .slide-footer {
+    position: absolute;
+    left: 52px;
+    right: 52px;
+    bottom: 16px;
+    border-top: 1px solid var(--border);
+    padding-top: 9px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: var(--ink-3);
+  }
+
+  .page-num {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+
+  .diagram-box {
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: var(--font-sans); }
+  svg .svg-mono { font-family: var(--font-mono); }
+
+  /* Controls */
+  #controls {
+    position: fixed;
+    right: 18px;
+    bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    z-index: 30;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    padding: 4px 6px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+  }
+
+  #controls button {
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-2);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 4px 10px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  #controls button:hover:not(:disabled) {
+    background: var(--navy-soft);
+    color: var(--navy);
+    border-color: var(--navy-border);
+  }
+
+  #controls button:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  #controls .counter {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--ink-2);
+    padding: 0 6px;
+    min-width: 52px;
+    text-align: center;
+  }
+
+  @media print {
+    html, body { overflow: visible; background: #FFFFFF; }
+    #viewport { position: static; display: block; padding: 0; }
+    #deck { transform: none !important; width: 1280px; height: auto; }
+    .slide {
+      display: flex !important;
+      position: relative;
+      height: 720px;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+      page-break-after: always;
+    }
+    #controls, #progress-bar { display: none; }
+    @page { size: 1280px 720px; margin: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div id="progress-bar"></div>
+
+<div id="viewport">
+  <div id="deck">
+
+    <!-- =========================================================
+         SLIDE 1: TRANG BÌA (EXECUTIVE COVER)
+         ========================================================= -->
+    <section class="slide active" data-title="Tổng quan Báo cáo">
+      <div style="flex:1; display:flex; flex-direction:column; justify-content:space-between; padding-top:14px;">
+        <div>
+          <div class="kicker">MedBook · Báo cáo Kỹ thuật Tổng kết Activity Feature Waitlist · Nhóm 8</div>
+          <h1 style="margin-top:8px; max-width:980px;">
+            Triển khai Feature Waitlist bằng Spec-Driven Development &amp; AI-assisted Workflow
+          </h1>
+          <p class="subtitle" style="margin-top:16px; max-width:920px; font-size:15.5px;">
+            Tổng hợp quy trình làm việc giữa kỹ sư và AI xuyên suốt từ giai đoạn thiết kế quy trình (<code>WB-1</code>),
+            phân tích yêu cầu và kiến trúc (<code>WB-2</code>), đến triển khai, kiểm thử tích hợp, kiểm thử e2e và đánh giá chất lượng (<code>WB-3</code>)
+            trên hệ thống MedBook hiện hữu.
+          </p>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:20px;">
+            <span class="badge hitl">Spec-Driven Development (A1–D4, thêm D6)</span>
+            <span class="badge hotl">Human-in-the-Loop &amp; Human-on-the-Loop</span>
+            <span class="badge neutral">Node.js 20 · Express 4 · PostgreSQL 16 · Vanilla JS</span>
+          </div>
+        </div>
+
+        <div class="grid cols-4" style="margin-top:28px;">
+          <div class="metric-card">
+            <div class="metric-val">34 / 34</div>
+            <div class="metric-lbl">Tasks hoàn thành (<code>T01–T19</code> triển khai, <code>T20–T34</code> kiểm thử), tất cả đều đạt handoff <strong>PASS</strong>.</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-val ok">104 + 40</div>
+            <div class="metric-lbl"><code>npm test</code> 104/104 (14 cũ + 90 mới) và <code>npm run test:e2e</code> 40/40 cases Playwright. <code>npm run lint</code> đạt 0 lỗi.</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-val slate">7 mới / 16 cũ</div>
+            <div class="metric-lbl">Bổ sung 7 REST endpoints cho Waitlist; giữ nguyên 100% hợp đồng của 16 endpoint đang vận hành.</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-val">0</div>
+            <div class="metric-lbl">Thư viện runtime mới được thêm vào (chỉ giữ <code>express</code> và <code>pg</code>), không dùng cron hay worker nền.</div>
+          </div>
+        </div>
+
+        <div class="card soft" style="display:flex; justify-content:space-between; align-items:center; padding:11px 16px;">
+          <div class="small" style="color:var(--ink-2);">
+            <strong>Nguồn dữ liệu báo cáo:</strong> <code>medbook/doc/wb-doc/</code> (WB-1 → WB-3),
+            <code>medbook/specs/process/quy-trinh.md</code>, <code>medbook/specs/features/waitlist/</code> và codebase thực tế.
+          </div>
+          <div class="small mono">Phiên bản: 2026-12-11 · Nhóm 8</div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>MedBook · Feature Waitlist · SDD &amp; AI-assisted Workflow</span>
+        <span class="page-num">01 / 10</span>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SLIDE 2: PHẦN 1 — TỔNG QUAN FEATURE & PHẠM VI WB1–WB3
+         ========================================================= -->
+    <section class="slide" data-title="Tổng quan Feature & Phạm vi WB1–WB3">
+      <div class="slide-header">
+        <div class="kicker">Phần 1 · Feature Overview</div>
+        <h2>Mục tiêu nghiệp vụ của Waitlist và phạm vi giải quyết từ WB-1 đến WB-3</h2>
+        <p class="subtitle">
+          Hệ thống MedBook trước đây chỉ hỗ trợ đặt và hủy lịch cơ bản; khi có lịch bị hủy, nhân viên phải gọi điện thủ công cho từng bệnh nhân đang chờ. Feature Waitlist tự động hóa việc xếp hàng, chọn người và gửi đề xuất trong phạm vi kiến trúc hiện hữu.
+        </p>
+      </div>
+
+      <div class="slide-body">
+        <div class="grid cols-3" style="flex:1;">
+          <div class="card accent-navy" style="display:flex; flex-direction:column; gap:8px;">
+            <h3>WB-1 · Quy trình &amp; Quản trị AI</h3>
+            <p class="small"><code>doc/wb-doc/WB-1.pdf</code> · <code>bai-nop/WB-1/</code></p>
+            <ul class="list">
+              <li>Phân tích điểm đứt gãy ngữ cảnh (Context Drift) khi nhiều vai trò dùng AI độc lập.</li>
+              <li>Chốt 3 thông tin xuyên suốt: quy tắc có mã, Acceptance Criteria và 8 nguyên tắc dự án.</li>
+              <li>Phân chia trách nhiệm Human–AI, ranh giới <strong>HITL</strong> / <strong>HOTL</strong> và quy tắc dừng (Stop Rules).</li>
+              <li>Đóng gói thành quy trình chuẩn tại <code>specs/process/quy-trinh.md</code>.</li>
+            </ul>
+          </div>
+
+          <div class="card accent-slate" style="display:flex; flex-direction:column; gap:8px;">
+            <h3>WB-2 · Yêu cầu &amp; Kiến trúc</h3>
+            <p class="small"><code>doc/wb-doc/WB-2.pdf</code> · <code>01-requirements/</code> &amp; <code>02-design/</code></p>
+            <ul class="list">
+              <li>Khám phá yêu cầu và chốt 57 câu hỏi làm rõ (<code>Q01–Q57</code>) thành 39 luật <code>WL-BR-01..39</code>.</li>
+              <li>Xây dựng 16 User Stories, 83 AC; review 15 findings (<code>RV01–RV15</code>) và chốt 11 Must cho MVP.</li>
+              <li>Phân tích tác động, so sánh 3 phương án kiến trúc, phản biện độc lập và chọn Phương án 2.</li>
+              <li>Hoàn thiện Blueprint, hợp đồng 7 API mới, đánh giá rủi ro (<code>SR01–SR11</code>) và ma trận truy vết.</li>
+            </ul>
+          </div>
+
+          <div class="card accent-ok" style="display:flex; flex-direction:column; gap:8px;">
+            <h3>WB-3 · Triển khai &amp; Kiểm thử</h3>
+            <p class="small"><code>doc/wb-doc/WB-3.pdf</code> · <code>03-plan/</code> &amp; <code>04-quality/</code></p>
+            <ul class="list">
+              <li>Phân rã 11 Must thành 34 task độc lập (<code>T01–T19</code> code, <code>T20–T34</code> test) không có vòng phụ thuộc.</li>
+              <li>Mỗi task đi qua chu trình C2–C7 với đủ 5 hồ sơ nhật ký, review và Gate bàn giao PASS.</li>
+              <li>Kiểm thử đa tầng trên PostgreSQL 16 thật: C4–C7 và D2 chạy <code>npm test</code> (104/104). Bước D6 mới bổ sung 40 cases e2e trên Chromium (40/40).</li>
+              <li>D4 đã chốt trước D6: <strong>Sẵn sàng với rủi ro đã biết</strong>, 0 lỗi hồi quy trên 16 API cũ. Báo cáo D6 hiện là <code>Đã chốt</code>.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="grid cols-2" style="flex:none;">
+          <div class="card soft">
+            <h3>Phạm vi MVP đã hoàn thành (11 Must Stories: <code>US-01</code> → <code>US-11</code>)</h3>
+            <p>
+              Khép kín vòng đời danh sách chờ trong ứng dụng: bệnh nhân tự đăng ký hoặc nhân viên ghi giúp theo bác sĩ/chuyên khoa; gỡ dòng chờ; nhân viên gán mức <em>Khẩn / Ưu tiên / Thường</em>; tự động chọn 1 người theo thứ tự <strong>Khớp đích → Mức ưu tiên → Thời gian chờ → Mã bệnh nhân</strong> khi hủy lịch còn ≥ 30 phút (UTC+7); giới hạn phản hồi 15 phút; chấp nhận tạo lịch <code>booked</code> hoặc từ chối/quá hạn chuyển người kế tiếp; ghi nhận trạng thái suất dành cho đặt thường.
+            </p>
+          </div>
+          <div class="card soft">
+            <h3>Ngoài phạm vi vòng này (Chủ động giữ ngoài MVP)</h3>
+            <p>
+              Năm story không thuộc Must được tách ra khỏi kế hoạch triển khai: nhân viên trả lời thay (<code>US-12</code>, Should), gửi lại tin chưa tới (<code>US-16</code>, Should), chỉ định người mời trước (<code>US-13</code>), bỏ qua lượt (<code>US-14</code>) và dừng chuỗi mời (<code>US-15</code>, Could). Các kênh ngoài hệ thống (SMS, Email), vai Admin, đổi lịch và tác vụ chạy nền đều không nằm trong ràng buộc dự án.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>Phần 1 · Tổng quan Feature (WB-1 → WB-3)</span>
+        <span class="page-num">02 / 10</span>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SLIDE 3: PHẦN 1 — KIẾN TRÚC TỔNG THỂ (PHƯƠNG ÁN 2)
+         ========================================================= -->
+    <section class="slide" data-title="Kiến trúc Tổng thể Waitlist">
+      <div class="slide-header">
+        <div class="kicker">Phần 1 · Implemented Architecture (Option 2)</div>
+        <h2>Kiến trúc phân lớp tách biệt: mở rộng bằng service mới, bảo toàn 16 API cũ</h2>
+        <p class="subtitle">
+          Toàn bộ nghiệp vụ danh sách chờ nằm trong <code>waitlistService.js</code> cùng tiến trình Express, không gọi chéo sang <code>appointmentService.js</code> hay <code>slotService.js</code>. Sự kiện hủy lịch kích hoạt danh sách chờ qua bước gọi thứ hai từ giao diện sau khi hủy đã commit.
+        </p>
+      </div>
+
+      <div class="slide-body">
+        <div class="diagram-box" style="flex:1.15;">
+          <svg viewBox="0 0 1160 320" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arr-navy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#1E3A8A"/>
+              </marker>
+              <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284C7"/>
+              </marker>
+              <marker id="arr-grey" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748B"/>
+              </marker>
+            </defs>
+
+            <!-- Column labels -->
+            <text x="122" y="18" text-anchor="middle" font-size="11" font-weight="600" fill="#64748B" letter-spacing="0.8">1. VANILLA JS VIEWS</text>
+            <text x="410" y="18" text-anchor="middle" font-size="11" font-weight="600" fill="#64748B" letter-spacing="0.8">2. EXPRESS ROUTES</text>
+            <text x="712" y="18" text-anchor="middle" font-size="11" font-weight="600" fill="#64748B" letter-spacing="0.8">3. SERVICES &amp; REPOSITORIES</text>
+            <text x="1017" y="18" text-anchor="middle" font-size="11" font-weight="600" fill="#64748B" letter-spacing="0.8">4. POSTGRESQL 16</text>
+
+            <!-- EXISTING PATH (TOP) -->
+            <rect x="15" y="34" width="215" height="86" rx="7" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.3"/>
+            <text x="27" y="54" font-size="12" font-weight="700" fill="#0F172A">Views hiện hữu (mở rộng)</text>
+            <text x="27" y="72" font-size="10" class="svg-mono" fill="#334155">public/js/views/patient.js</text>
+            <text x="27" y="88" font-size="10" class="svg-mono" fill="#334155">public/js/views/staff.js</text>
+            <text x="27" y="106" font-size="10.2" fill="#64748B">Nút Hủy → Toast → Kích hoạt</text>
+
+            <rect x="285" y="34" width="250" height="86" rx="7" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.3"/>
+            <text x="297" y="54" font-size="12" font-weight="700" fill="#334155">16 Endpoints cũ (Giữ nguyên)</text>
+            <text x="297" y="72" font-size="9.5" class="svg-mono" fill="#475569">POST /api/appointments/:id/cancel</text>
+            <text x="297" y="88" font-size="9.5" class="svg-mono" fill="#475569">POST /api/appointments (HT-API-12)</text>
+            <text x="297" y="106" font-size="10.2" fill="#64748B">Không sửa thân handler &amp; response</text>
+
+            <rect x="590" y="34" width="245" height="86" rx="7" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.3"/>
+            <text x="602" y="54" font-size="12" font-weight="700" fill="#334155">Services hiện hữu (Nguyên vẹn)</text>
+            <text x="602" y="72" font-size="10" class="svg-mono" fill="#475569">appointmentService.js</text>
+            <text x="602" y="88" font-size="10" class="svg-mono" fill="#475569">slotService.js · authService.js</text>
+            <text x="602" y="106" font-size="10.2" fill="#64748B">Giữ nguyên F-1 (đặt) &amp; F-2 (hủy)</text>
+
+            <rect x="890" y="34" width="255" height="86" rx="7" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.3"/>
+            <text x="902" y="54" font-size="12" font-weight="700" fill="#334155">6 Bảng hiện hữu</text>
+            <text x="902" y="72" font-size="10" class="svg-mono" fill="#475569">users, patients, doctors, specs</text>
+            <text x="902" y="88" font-size="10" class="svg-mono" fill="#475569">slots, appointments</text>
+            <text x="902" y="106" font-size="10" fill="#15803D" font-weight="600">Index: one_active_appointment_per_slot</text>
+
+            <!-- NEW WAITLIST PATH (BOTTOM) -->
+            <rect x="15" y="168" width="215" height="130" rx="7" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.5"/>
+            <text x="27" y="189" font-size="12" font-weight="700" fill="#1E3A8A">Vùng xem Waitlist mới</text>
+            <text x="27" y="207" font-size="9.5" class="svg-mono" fill="#1E293B">index.html · state.js · main.js</text>
+            <text x="27" y="226" font-size="10" fill="#334155">• BN: Đăng ký, gỡ, xem đề xuất,</text>
+            <text x="35" y="241" font-size="10" fill="#334155">Chấp nhận / Từ chối.</text>
+            <text x="27" y="260" font-size="10" fill="#334155">• NV: Xem toàn bộ, ghi giúp,</text>
+            <text x="35" y="275" font-size="10" fill="#334155">đổi Khẩn / Ưu tiên / Thường.</text>
+
+            <rect x="285" y="168" width="250" height="130" rx="7" fill="#F0F9FF" stroke="#0284C7" stroke-width="1.5"/>
+            <text x="297" y="189" font-size="12" font-weight="700" fill="#0284C7">7 Endpoints mới (demoAuth)</text>
+            <text x="297" y="208" font-size="9.3" class="svg-mono" fill="#0F172A">POST /api/waitlist-entries</text>
+            <text x="297" y="223" font-size="9.3" class="svg-mono" fill="#0F172A">POST /api/waitlist-entries/:id/remove</text>
+            <text x="297" y="238" font-size="9.3" class="svg-mono" fill="#0F172A">POST /api/waitlist-entries/:id/priority</text>
+            <text x="297" y="253" font-size="9.3" class="svg-mono" fill="#0F172A">GET  /api/my-waitlist · /api/waitlist</text>
+            <text x="297" y="268" font-size="9.3" class="svg-mono" fill="#0F172A">POST /api/waitlist/activations</text>
+            <text x="297" y="283" font-size="9.3" class="svg-mono" fill="#0F172A">POST /api/waitlist-offers/:id/respond</text>
+
+            <rect x="590" y="168" width="245" height="130" rx="7" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.5"/>
+            <text x="602" y="189" font-size="12" font-weight="700" fill="#1E3A8A">Waitlist Domain (Tách biệt)</text>
+            <text x="602" y="207" font-size="10" class="svg-mono" fill="#0F172A">waitlistService.js (818 dòng)</text>
+            <text x="602" y="223" font-size="10" class="svg-mono" fill="#0F172A">waitlistRepository.js (376 dòng)</text>
+            <text x="602" y="242" font-size="10" fill="#334155">• Kiểm quyền sở hữu ở tầng service</text>
+            <text x="602" y="257" font-size="10" fill="#334155">• Lazy expiry check (UTC+7) trong request</text>
+            <text x="602" y="272" font-size="10" fill="#334155">• Khóa dòng slot → lịch theo 1 thứ tự</text>
+            <text x="602" y="287" font-size="10" fill="#334155">• SQL tham số hóa 100%, không ORM</text>
+
+            <rect x="890" y="168" width="255" height="130" rx="7" fill="#F0FDF4" stroke="#15803D" stroke-width="1.5"/>
+            <text x="902" y="189" font-size="12" font-weight="700" fill="#15803D">3 Bảng mới + 4 Partial Indexes</text>
+            <text x="902" y="207" font-size="10" class="svg-mono" fill="#0F172A">waitlist_entries · waitlist_offers</text>
+            <text x="902" y="222" font-size="10" class="svg-mono" fill="#0F172A">waitlist_messages (migrate.js)</text>
+            <text x="902" y="241" font-size="10" fill="#334155">• 1 dòng active / BN / bác sĩ hoặc khoa</text>
+            <text x="902" y="256" font-size="10" fill="#334155">• 1 offer open / bệnh nhân (WL-BR-15)</text>
+            <text x="902" y="271" font-size="10" fill="#334155">• 1 offer open / slot (AC-10.1)</text>
+            <text x="902" y="286" font-size="10" fill="#334155">• seed.js không ghi đè 3 bảng mới</text>
+
+            <!-- Arrows -->
+            <!-- Top row -->
+            <line x1="230" y1="76" x2="280" y2="76" stroke="#64748B" stroke-width="1.5" marker-end="url(#arr-grey)"/>
+            <text x="255" y="69" text-anchor="middle" font-size="9.5" fill="#64748B">① Hủy</text>
+            <line x1="535" y1="76" x2="585" y2="76" stroke="#64748B" stroke-width="1.5" marker-end="url(#arr-grey)"/>
+            <line x1="835" y1="76" x2="885" y2="76" stroke="#64748B" stroke-width="1.5" marker-end="url(#arr-grey)"/>
+
+            <!-- 2-step activation arrow from View Cancel to Activation route -->
+            <path d="M 205 120 L 205 146 L 355 146 L 355 163" fill="none" stroke="#0284C7" stroke-width="1.7" stroke-dasharray="5,3" marker-end="url(#arr-slate)"/>
+            <rect x="215" y="135" width="132" height="19" rx="3" fill="#F0F9FF" stroke="#BAE6FD"/>
+            <text x="281" y="148" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0284C7">② Gọi activations (retry ×1)</text>
+
+            <!-- Bottom row -->
+            <line x1="230" y1="232" x2="280" y2="232" stroke="#1E3A8A" stroke-width="1.6" marker-end="url(#arr-navy)"/>
+            <line x1="535" y1="232" x2="585" y2="232" stroke="#1E3A8A" stroke-width="1.6" marker-end="url(#arr-navy)"/>
+            <line x1="835" y1="232" x2="885" y2="232" stroke="#1E3A8A" stroke-width="1.6" marker-end="url(#arr-navy)"/>
+
+            <!-- Shared DB write from waitlistService to slots/appointments -->
+            <path d="M 835 196 L 860 196 L 860 96 L 885 96" fill="none" stroke="#1E3A8A" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#arr-navy)"/>
+            <text x="866" y="138" text-anchor="middle" font-size="9" font-weight="600" fill="#1E3A8A" transform="rotate(-90 860 142)">Chấp nhận (FOR UPDATE)</text>
+
+            <!-- No cross-service badge -->
+            <rect x="644" y="133" width="136" height="22" rx="11" fill="#FFFBEB" stroke="#FDE68A"/>
+            <text x="712" y="147" text-anchor="middle" font-size="9.8" font-weight="600" fill="#B45309">Cấm Service gọi Service</text>
+          </svg>
+        </div>
+
+        <div class="grid cols-3" style="flex:none;">
+          <div class="card">
+            <h3>Nguyên tắc đồng thời (Nguyên tắc V)</h3>
+            <p>Mọi giao dịch chấp nhận đều khóa dòng <code>slots</code> rồi mới đọc/ghi <code>appointments</code>. Chỉ mục <code>one_active_appointment_per_slot</code> là lớp chặn cuối bảo vệ tính duy nhất khi chấp nhận trùng lúc với đặt thường.</p>
+          </div>
+          <div class="card">
+            <h3>Xử lý quá hạn không dùng nền (RV03)</h3>
+            <p>Phép so hạn 15 phút (UTC+7) chạy đồng bộ trong 5 lối gọi: <code>GET /my-waitlist</code>, <code>GET /waitlist</code>, <code>respond</code>, <code>remove</code> và <code>activations</code>. Đề xuất quá hạn chuyển sang <code>expired</code> và mời người kế ngay trong request.</p>
+          </div>
+          <div class="card">
+            <h3>Cô lập lỗi &amp; bảo mật dữ liệu (SR10)</h3>
+            <p>Lỗi PostgreSQL không lộ ra ngoài; mọi phản hồi lỗi trả câu tiếng Việt chuẩn hóa. Các API mới lọc bỏ hoàn toàn trường <code>patientPhone</code> và mật khẩu trước khi trả về client hoặc ghi vào <code>waitlist_messages</code>.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>Phần 1 · Kiến trúc Tổng thể Waitlist</span>
+        <span class="page-num">03 / 10</span>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SLIDE 4: PHẦN 2 (TRỌNG TÂM) — SƠ ĐỒ PIPELINE SDD + AI
+         ========================================================= -->
+    <section class="slide" data-title="Pipeline SDD & AI-assisted Workflow">
+      <div class="slide-header">
+        <div class="kicker">Phần 2 · AI Workflow &amp; Spec-Driven Development (Trọng tâm)</div>
+        <h2>Sơ đồ Pipeline SDD + AI: Một vòng lặp kỷ luật cho mọi bước từ A1 đến D4, có thêm D6</h2>
+        <p class="subtitle">
+          Quy trình tại <code>specs/process/quy-trinh.md</code> tách bạch ba hồ sơ (Chuẩn, Dự án, Feature). Mỗi bước chỉ chạy khi đầu vào đã mang dòng <code>Trạng thái: Đã chốt</code>; AI viết bản <code>Nháp</code> và dừng lại chờ con người kiểm duyệt.
+        </p>
+      </div>
+
+      <div class="slide-body">
+        <!-- Top SVG: Per-step Execution Unit -->
+        <div class="diagram-box" style="flex:0.9;">
+          <svg viewBox="0 0 1140 165" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arr-p1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#1E3A8A"/>
+              </marker>
+              <marker id="arr-p2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#B45309"/>
+              </marker>
+            </defs>
+
+            <text x="16" y="18" font-size="11" font-weight="700" fill="#1E3A8A" letter-spacing="0.5">ĐƠN VỊ THỰC THI CHUẨN CHO TỪNG BƯỚC (KHUÔN 7 MỤC TRONG QUY-TRINH.MD)</text>
+
+            <!-- Box 1: Input -->
+            <rect x="16" y="32" width="235" height="92" rx="7" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+            <rect x="16" y="32" width="235" height="22" rx="7" fill="#F1F5F9"/>
+            <text x="28" y="47" font-size="11" font-weight="700" fill="#0F172A">1. INPUT ĐÃ KHÓA (LOCKED)</text>
+            <text x="28" y="70" font-size="10.8" fill="#334155">• Ràng buộc I–VIII (Constitution)</text>
+            <text x="28" y="86" font-size="10.8" fill="#334155">• Hiện trạng &amp; HT-GAP (Baseline)</text>
+            <text x="28" y="102" font-size="10.8" fill="#334155">• Artifacts bước trước (Đã chốt)</text>
+            <text x="28" y="117" font-size="10" fill="#64748B">Không đính cả repo · Chỉ nạp đúng scope</text>
+
+            <!-- Box 2: AI Process -->
+            <rect x="292" y="32" width="248" height="92" rx="7" fill="#F0F9FF" stroke="#0284C7" stroke-width="1.5"/>
+            <rect x="292" y="32" width="248" height="22" rx="7" fill="#E0F2FE"/>
+            <text x="304" y="47" font-size="11" font-weight="700" fill="#0284C7">2. AI PROCESS (1 PROMPT / 1 BƯỚC)</text>
+            <text x="304" y="70" font-size="10.8" fill="#0F172A">• Đóng đúng 1 vai (BA / Arch / Dev / QA)</text>
+            <text x="304" y="86" font-size="10.8" fill="#0F172A">• Xuất file với dòng đầu: Trạng thái: Nháp</text>
+            <text x="304" y="102" font-size="10.8" fill="#0F172A">• Thiếu nguồn → ghi Cần xác nhận</text>
+            <text x="304" y="117" font-size="10" fill="#0369A1">Cấm tự sang bước kế · Cấm sửa file Đã chốt</text>
+
+            <!-- Box 3: Human Gate -->
+            <rect x="582" y="32" width="248" height="92" rx="7" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
+            <rect x="582" y="32" width="248" height="22" rx="7" fill="#DBEAFE"/>
+            <text x="594" y="47" font-size="11" font-weight="700" fill="#1E3A8A">3. HUMAN GATE (VERIFY &amp; CHỐT)</text>
+            <text x="594" y="70" font-size="10.8" fill="#0F172A">• Rà checklist Verify của từng bước</text>
+            <text x="594" y="86" font-size="10.8" fill="#0F172A">• Điền quyết định (Q01–Q57, RV, PA2, PASS)</text>
+            <text x="594" y="102" font-size="10.8" fill="#0F172A">• Chuyển trạng thái sang: Đã chốt</text>
+            <text x="594" y="117" font-size="10" fill="#1E3A8A">Chỉ con người có quyền ghi Đã chốt</text>
+
+            <!-- Box 4: Output Artifacts -->
+            <rect x="872" y="32" width="252" height="92" rx="7" fill="#F0FDF4" stroke="#15803D" stroke-width="1.5"/>
+            <rect x="872" y="32" width="252" height="22" rx="7" fill="#DCFCE7"/>
+            <text x="884" y="47" font-size="11" font-weight="700" fill="#15803D">4. OUTPUT ARTIFACTS &amp; EVIDENCE</text>
+            <text x="884" y="70" font-size="10.8" fill="#0F172A">• File Markdown đã chốt trong specs/</text>
+            <text x="884" y="86" font-size="10.8" fill="#0F172A">• Source code trong src/ &amp; public/</text>
+            <text x="884" y="102" font-size="10.8" fill="#0F172A">• Test trong tests/ và e2e/ · lint 0 lỗi</text>
+            <text x="884" y="117" font-size="10" fill="#15803D">Trở thành Input đã khóa cho bước tiếp theo</text>
+
+            <!-- Forward arrows -->
+            <line x1="251" y1="78" x2="287" y2="78" stroke="#1E3A8A" stroke-width="1.7" marker-end="url(#arr-p1)"/>
+            <line x1="540" y1="78" x2="577" y2="78" stroke="#1E3A8A" stroke-width="1.7" marker-end="url(#arr-p1)"/>
+            <line x1="830" y1="78" x2="867" y2="78" stroke="#1E3A8A" stroke-width="1.7" marker-end="url(#arr-p1)"/>
+
+            <!-- Feedback loop -->
+            <path d="M 706 124 L 706 149 L 416 149 L 416 129" fill="none" stroke="#B45309" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#arr-p2)"/>
+            <text x="561" y="162" text-anchor="middle" font-size="10" font-weight="600" fill="#B45309">Chưa đạt Verify / Phát hiện lệch tài liệu → Sửa đúng file nguồn trước khi đi tiếp</text>
+          </svg>
+        </div>
+
+        <!-- Bottom SVG: End-to-End 4-Phase Pipeline -->
+        <div class="diagram-box" style="flex:1.1;">
+          <svg viewBox="0 0 1140 210" xmlns="http://www.w3.org/2000/svg">
+            <text x="16" y="18" font-size="11" font-weight="700" fill="#0F172A" letter-spacing="0.5">LUỒNG 4 PHASE END-TO-END ĐÃ VẬN HÀNH TRÊN FEATURE WAITLIST (SPEC-DRIVEN PIPELINE)</text>
+
+            <!-- Phase A -->
+            <rect x="16" y="32" width="252" height="162" rx="7" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="1.5"/>
+            <rect x="16" y="32" width="252" height="26" rx="7" fill="#1E3A8A"/>
+            <text x="28" y="49" font-size="11.5" font-weight="700" fill="#FFFFFF">PHASE A · YÊU CẦU (A1 → A6)</text>
+            <text x="28" y="76" font-size="10.8" fill="#0F172A" font-weight="600">01-requirements/ (7 files)</text>
+            <text x="28" y="94" font-size="10.4" fill="#334155">A1 Bối cảnh &amp; luật hiện tại</text>
+            <text x="28" y="109" font-size="10.4" fill="#334155">A2 57 câu làm rõ (Q01–Q57)</text>
+            <text x="28" y="124" font-size="10.4" fill="#334155">A3 16 User Stories · A4 83 AC</text>
+            <text x="28" y="139" font-size="10.4" fill="#334155">A5 Review 15 findings (RV01–RV15)</text>
+            <text x="28" y="154" font-size="10.4" fill="#334155">A6 Chốt 11 Must (US-01..US-11)</text>
+            <rect x="28" y="166" width="228" height="19" rx="4" fill="#EFF6FF"/>
+            <text x="142" y="179" text-anchor="middle" font-size="10" font-weight="600" fill="#1E3A8A">Gate A→B: 0 finding Cao mở · Backlog chốt</text>
+
+            <!-- Phase B -->
+            <rect x="298" y="32" width="252" height="162" rx="7" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="1.5"/>
+            <rect x="298" y="32" width="252" height="26" rx="7" fill="#1E3A8A"/>
+            <text x="310" y="49" font-size="11.5" font-weight="700" fill="#FFFFFF">PHASE B · THIẾT KẾ (B1 → B6)</text>
+            <text x="310" y="76" font-size="10.8" fill="#0F172A" font-weight="600">02-design/ (7 files)</text>
+            <text x="310" y="94" font-size="10.4" fill="#334155">B1 Impact Analysis lên hệ thống cũ</text>
+            <text x="310" y="109" font-size="10.4" fill="#334155">B2 3 phương án kiến trúc khác nhau</text>
+            <text x="310" y="124" font-size="10.4" fill="#334155">B3 Chấm điểm + Phản biện → Chọn PA2</text>
+            <text x="310" y="139" font-size="10.4" fill="#334155">B4 Blueprint &amp; 7 hợp đồng API mới</text>
+            <text x="310" y="154" font-size="10.4" fill="#334155">B5 Rủi ro (SR01–SR11) · B6 Truy vết</text>
+            <rect x="310" y="166" width="228" height="19" rx="4" fill="#EFF6FF"/>
+            <text x="424" y="179" text-anchor="middle" font-size="10" font-weight="600" fill="#1E3A8A">Gate B→C: 5 file chốt · 0 rủi ro Cao mở</text>
+
+            <!-- Phase C -->
+            <rect x="580" y="32" width="260" height="162" rx="7" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.5"/>
+            <rect x="580" y="32" width="260" height="26" rx="7" fill="#0284C7"/>
+            <text x="592" y="49" font-size="11.5" font-weight="700" fill="#FFFFFF">PHASE C · TRIỂN KHAI (C1–C7 × 34)</text>
+            <text x="592" y="76" font-size="10.8" fill="#0F172A" font-weight="600">03-plan/ + src/ + public/ + tests/</text>
+            <text x="592" y="94" font-size="10.4" fill="#334155">C1 Chia 34 task: T01–T19 code, T20–T34 test</text>
+            <text x="592" y="109" font-size="10.4" fill="#334155">C2 Lập development-context riêng từng task</text>
+            <text x="592" y="124" font-size="10.4" fill="#334155">C3 Sinh mã + coding-log · C4 Viết &amp; chạy test</text>
+            <text x="592" y="139" font-size="10.4" fill="#334155">C5 Review độc lập · C6 Sửa issue đã duyệt</text>
+            <text x="592" y="154" font-size="10.4" fill="#334155">C7 Handoff 6 tiêu chí → 34/34 PASS</text>
+            <rect x="592" y="166" width="236" height="19" rx="4" fill="#F0F9FF"/>
+            <text x="710" y="179" text-anchor="middle" font-size="10" font-weight="600" fill="#0284C7">Gate C→D: Mọi handoff trong vòng PASS</text>
+
+            <!-- Phase D -->
+            <rect x="870" y="32" width="254" height="162" rx="7" fill="#FFFFFF" stroke="#15803D" stroke-width="1.5"/>
+            <rect x="870" y="32" width="254" height="26" rx="7" fill="#15803D"/>
+            <text x="882" y="49" font-size="11.5" font-weight="700" fill="#FFFFFF">PHASE D · KIỂM THỬ (THÊM D6)</text>
+            <text x="882" y="76" font-size="10.8" fill="#0F172A" font-weight="600">04-quality/ và e2e/ (Playwright)</text>
+            <text x="882" y="94" font-size="10.4" fill="#334155">D1 Chọn loại · D2 npm test 104 pass</text>
+            <text x="882" y="109" font-size="10.4" fill="#334155">D2 không viết case(s) e2e, việc đó là D6</text>
+            <text x="882" y="124" font-size="10.4" fill="#334155">D6 Playwright 40/40, một luồng Chromium</text>
+            <text x="882" y="139" font-size="10.4" fill="#334155">D3–D4 đã chốt trước D6, 104 cases</text>
+            <text x="882" y="154" font-size="10.4" fill="#334155">Báo cáo D6: Đã chốt</text>
+            <rect x="882" y="166" width="230" height="19" rx="4" fill="#F0FDF4"/>
+            <text x="997" y="179" text-anchor="middle" font-size="10" font-weight="600" fill="#15803D">D6 đã chốt · Phase E chưa mở</text>
+
+            <!-- Connecting arrows -->
+            <line x1="268" y1="112" x2="293" y2="112" stroke="#1E3A8A" stroke-width="1.8" marker-end="url(#arr-p1)"/>
+            <line x1="550" y1="112" x2="575" y2="112" stroke="#1E3A8A" stroke-width="1.8" marker-end="url(#arr-p1)"/>
+            <line x1="840" y1="112" x2="865" y2="112" stroke="#1E3A8A" stroke-width="1.8" marker-end="url(#arr-p1)"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>Phần 2 · Pipeline SDD &amp; AI-assisted Workflow</span>
+        <span class="page-num">04 / 10</span>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SLIDE 5: PHẦN 2 — STEP-BY-STEP PHASE A & PHASE B
+         ========================================================= -->
+    <section class="slide" data-title="Step-by-Step: Phase A & Phase B">
+      <div class="slide-header">
+        <div class="kicker">Phần 2 · Step-by-Step Artifacts (WB-2)</div>
+        <h2>Phân rã chi tiết Phase A (Yêu cầu) và Phase B (Thiết kế): Input, Output và Human Gate</h2>
+        <p class="subtitle">
+          Mọi bước trong hai phase đầu đều áp dụng <strong>HITL</strong> nghiêm ngặt; đường dẫn gốc các file đầu ra nằm tại <code>medbook/specs/features/waitlist/</code>.
+        </p>
+      </div>
+
+      <div class="slide-body" style="gap:10px;">
+        <table class="data-table compact">
+          <thead>
+            <tr>
+              <th style="width:9%;">Bước</th>
+              <th style="width:31%;">Input chính</th>
+              <th style="width:22%;">Xử lý của AI (Process)</th>
+              <th style="width:24%;">Output Files thực tế</th>
+              <th style="width:14%;">Human Gate</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>A1–A2<br><span class="small">Bối cảnh &amp; Làm rõ</span></td>
+              <td><code>brief.md</code> trỏ <code>context/yeu-cau-chuc-nang-moi.md</code>. A1 đính <code>context/boi-canh-chung/10-nguyen-tac-va-rang-buoc.md</code>, <code>01-pham-vi-va-boi-canh.md</code>, <code>02-quy-tac-nghiep-vu.md</code> (HT-BR-01..16), <code>08-khoang-trong.md</code> (HT-GAP). A2 thêm <code>business-problem.md</code> và <code>business-rules.md</code> đã chốt.</td>
+              <td>Tóm tắt bài toán, tách 8 điểm lệch tài liệu–code (<code>L1–L8</code>), lập 57 câu hỏi <code>Q01–Q57</code> mà không tự điền đáp án.</td>
+              <td><code>01-requirements/business-problem.md</code><br><code>business-rules.md</code> · <code>clarification-log.md</code></td>
+              <td><span class="badge hitl">HITL</span> Trả lời 57 câu hỏi và chốt 39 luật <code>WL-BR</code>.</td>
+            </tr>
+            <tr>
+              <td>A3–A4<br><span class="small">Story &amp; AC</span></td>
+              <td>A3 đính hồ sơ yêu cầu đã chốt: <code>business-problem.md</code>, <code>business-rules.md</code>, <code>clarification-log.md</code>. A4 đính <code>user-stories.md</code>, <code>business-rules.md</code>, <code>clarification-log.md</code> đã chốt.</td>
+              <td>Viết 16 User Stories theo actor (Patient, Staff) và sinh 83 Acceptance Criteria theo chuẩn Given–When–Then.</td>
+              <td><code>01-requirements/user-stories.md</code><br><code>01-requirements/acceptance-criteria.md</code></td>
+              <td><span class="badge hitl">HITL</span> Kiểm tra tính quan sát được, bỏ giả định.</td>
+            </tr>
+            <tr>
+              <td>A5–A6<br><span class="small">Review &amp; MoSCoW</span></td>
+              <td>A5 đính cả <code>01-requirements/</code> đã chốt, lại <code>10-nguyen-tac-va-rang-buoc.md</code> và baseline <code>01</code>, <code>02</code>, <code>08</code>. A6 đính hồ sơ yêu cầu đã chốt, gồm <code>requirement-review.md</code>.</td>
+              <td>Soát chéo mâu thuẫn, lập 15 findings (<code>RV01–RV15</code>), đề xuất MoSCoW với cột «Người quyết» để trống.</td>
+              <td><code>01-requirements/requirement-review.md</code><br><code>01-requirements/prioritized-backlog.md</code></td>
+              <td><span class="badge hitl">HITL</span> Quyết định 15 finding, chốt 11 Must.</td>
+            </tr>
+            <tr>
+              <td>B1–B2<br><span class="small">Tác động &amp; Phương án</span></td>
+              <td>B1 đính <code>10-nguyen-tac…</code>, baseline <code>01/02/08</code>, <code>01-requirements/</code> đã chốt, và từ pha B: <code>doc/data-model.md</code>, <code>doc/backend-flows.md</code>, <code>doc/adr/</code>. B2 đính <code>impact-analysis.md</code> đã chốt cùng hồ sơ yêu cầu.</td>
+              <td>Lọc Task-specific Context, phân loại Reuse/Extend/New, đề xuất 3 phương án đặt trách nhiệm khác biệt.</td>
+              <td><code>02-design/impact-analysis.md</code><br><code>02-design/alternatives.md</code></td>
+              <td><span class="badge hitl">HITL</span> Xác nhận biên tác động, không đổi API cũ.</td>
+            </tr>
+            <tr>
+              <td>B3<br><span class="small">Chấm &amp; Phản biện</span></td>
+              <td><code>impact-analysis.md</code>, <code>alternatives.md</code>, <code>01-requirements/</code> đã chốt, <code>10-nguyen-tac-va-rang-buoc.md</code>.</td>
+              <td>Lượt 1 chấm điểm (PA1: 390, PA2: 375, PA3: 215); Lượt 2 đóng vai reviewer độc lập phản biện giả định ẩn.</td>
+              <td><code>02-design/decision.md</code></td>
+              <td><span class="badge hitl">HITL</span> Đảo khuyến nghị lượt 1, chọn <strong>PA2</strong>.</td>
+            </tr>
+            <tr>
+              <td>B4<br><span class="small">Blueprint &amp; API</span></td>
+              <td><code>decision.md</code> đã chốt, <code>01-requirements/</code> đã chốt, baseline <code>01/02/08</code> khi đối chiếu một thành phần.</td>
+              <td>Chi tiết hóa 3 góc nhìn (Thành phần, Tương tác US-10, Dữ liệu &amp; 3 bảng mới) cùng hợp đồng 7 endpoint.</td>
+              <td><code>02-design/blueprint.md</code><br><code>02-design/api.md</code></td>
+              <td><span class="badge hitl">HITL</span> Duyệt thứ tự khóa dòng và schema.</td>
+            </tr>
+            <tr>
+              <td>B5–B6<br><span class="small">Rủi ro &amp; Truy vết</span></td>
+              <td>B5 đính <code>blueprint.md</code>, <code>api.md</code>, <code>decision.md</code>, hồ sơ yêu cầu đã chốt, và 3 tình huống trên <code>brief.md</code>. B6 đính <code>01-requirements/</code> và <code>02-design/</code> đã chốt.</td>
+              <td>Phân tích 5 nhóm rủi ro (<code>SR01–SR11</code>) và lập bảng đối chiếu toàn bộ Must/AC/BR vào thiết kế.</td>
+              <td><code>02-design/security-reliability-review.md</code><br><code>02-design/traceability.md</code></td>
+              <td><span class="badge hitl">HITL</span> Chốt mitigation <code>SR01/04/07</code> và 6 câu mở.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="slide-footer">
+        <span>Phần 2 · Phân rã Step-by-Step: Phase A &amp; Phase B</span>
+        <span class="page-num">05 / 10</span>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SLIDE 6: PHẦN 2 — STEP-BY-STEP PHASE C & PHASE D
+         ========================================================= -->
+    <section class="slide" data-title="Step-by-Step: Phase C & Phase D">
+      <div class="slide-header">
+        <div class="kicker">Phần 2 · Step-by-Step Artifacts (WB-3)</div>
+        <h2>Phân rã chi tiết Phase C (Triển khai 34 Tasks) và Phase D (Kiểm thử &amp; Đánh giá QA)</h2>
+        <p class="subtitle">
+          Triển khai theo nguyên tắc <em>một lượt làm việc — một task độc lập</em>. Nhật ký nằm trong <code>specs/</code>; mã nằm trong <code>src/</code> và <code>public/</code>; test tích hợp nằm trong <code>tests/</code>; case(s) e2e nằm trong <code>e2e/</code>.
+        </p>
+      </div>
+
+      <div class="slide-body" style="gap:6px;">
+        <table class="data-table dense">
+          <thead>
+            <tr>
+              <th style="width:10%;">Bước</th>
+              <th style="width:30%;">Input chính</th>
+              <th style="width:22%;">Xử lý của AI (Process)</th>
+              <th style="width:24%;">Output Files thực tế trong Repo</th>
+              <th style="width:14%;">Giám sát</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>C1–C2<br><span class="small">Plan &amp; Context</span></td>
+              <td>C1: <code>01-requirements/</code>, <code>02-design/</code> đã chốt, <code>10-nguyen-tac…</code>. C2: <code>task-plan.md</code>, thiết kế đã chốt, baseline <code>01/02/08</code>, <code>doc/data-model.md</code>, <code>backend-flows.md</code>, <code>doc/adr/</code>, mã task đụng.</td>
+              <td>Phân rã 34 task (<code>T01–T34</code>) theo thứ tự lớp; trích xuất <code>development-context.md</code> riêng cho từng task.</td>
+              <td><code>03-plan/task-plan.md</code><br><code>03-plan/tasks/T01..T34/development-context.md</code></td>
+              <td><span class="badge hitl">HITL</span> Chọn thứ tự task, đóng mục Cần xác nhận.</td>
+            </tr>
+            <tr>
+              <td>C3<br><span class="small">Viết mã (T01–T19)</span></td>
+              <td><code>development-context.md</code> đã chốt, mã hiện có trong <code>src/</code> và <code>public/</code>, ràng buộc <code>10-nguyen-tac-va-rang-buoc.md</code>.</td>
+              <td>Sinh migration, repository SQL tham số hóa, service, routes và giao diện thuần theo đúng phạm vi task.</td>
+              <td><code>src/db/migrate.js</code> · <code>waitlistRepository.js</code><br><code>waitlistService.js</code> · <code>waitlist.routes.js</code> · <code>server.js</code><br><code>public/index.html</code> · <code>public/js/{main,state,views/*}.js</code></td>
+              <td><span class="badge hitl">HITL</span> Đọc diff chỗ đụng luồng cũ, chốt coding-log.</td>
+            </tr>
+            <tr>
+              <td>C4<br><span class="small">Kiểm thử (T01, T20–T34)</span></td>
+              <td><code>development-context.md</code> đã chốt, mã vừa viết, <code>business-rules.md</code> và <code>acceptance-criteria.md</code> của task.</td>
+              <td>Viết case(s) test theo hành vi quan sát được, chạy <code>npm test</code> và <code>npm run lint</code>, ghi nhận pass/fail.</td>
+              <td><code>tests/waitlist-schema.test.js</code> · <code>waitlist-http.js</code><br>15 file <code>tests/waitlist-*.test.js</code><br><code>03-plan/tasks/T01..T34/unit-test-report.md</code></td>
+              <td><span class="badge hitl">HITL</span> Duyệt case(s) mới<br><span class="badge hotl">HOTL</span> Chạy test/lint</td>
+            </tr>
+            <tr>
+              <td>C5–C6<br><span class="small">Review &amp; Fix</span></td>
+              <td>C5 đính development context, mã, test, <code>business-rules.md</code>, <code>acceptance-criteria.md</code>, <code>10-nguyen-tac…</code>. C6 đính <code>review-report.md</code> đã có cột người quyết, cùng mã và test của task.</td>
+              <td>C5 soát lỗi không sửa mã, ghi mức Critical/Major/Minor; C6 chỉ sửa đúng issue đã được duyệt và chạy lại test.</td>
+              <td><code>03-plan/tasks/T01..T34/review-report.md</code><br>Bản sửa đã xác minh trong <code>src/</code> &amp; <code>tests/</code></td>
+              <td><span class="badge hotl">HOTL</span> Cảnh báo<br><span class="badge hitl">HITL</span> Duyệt sửa</td>
+            </tr>
+            <tr>
+              <td>C7<br><span class="small">Handoff Gate</span></td>
+              <td><code>task-plan.md</code>, <code>development-context.md</code>, <code>coding-log.md</code>, <code>unit-test-report.md</code>, <code>review-report.md</code>.</td>
+              <td>Tổng hợp bằng chứng theo 6 tiêu chí, đề xuất PASS/FAIL với cột «Người quyết» để trống.</td>
+              <td><code>03-plan/tasks/T01..T34/handoff.md</code><br>(34/34 task đạt quyết định PASS)</td>
+              <td><span class="badge hitl">HITL</span> Chốt PASS mở Gate sang Phase D.</td>
+            </tr>
+            <tr>
+              <td>D1–D2<br><span class="small">QA Scope &amp; Run</span></td>
+              <td>D1: <code>01-requirements/</code>, <code>handoff.md</code> PASS, <code>api.md</code>, <code>coding-log.md</code>, <code>unit-test-report.md</code>. D2: <code>qa-context.md</code>, <code>api.md</code>, mã đã bàn giao, <code>acceptance-criteria.md</code>.</td>
+              <td>D1 lập QA context. D2 chỉ chạy hợp đồng HTTP và tích hợp. Case(s) e2e không thuộc D2.</td>
+              <td><code>04-quality/qa-context.md</code><br><code>04-quality/test-execution-report.md</code> (104/104 pass)</td>
+              <td><span class="badge hitl">HITL</span> Chọn loại test<br><span class="badge hotl">HOTL</span> Chạy suite</td>
+            </tr>
+            <tr>
+              <td>D6<br><span class="small">E2E</span></td>
+              <td><code>qa-context.md</code> đã chốt, <code>acceptance-criteria.md</code>, <code>business-rules.md</code>, <code>decision.md</code> đã chốt, mã giao diện trong <code>public/</code>.</td>
+              <td>Phân lối AC, sinh case(s) Playwright (đăng nhập qua form, hai vai thì hai phiên). Không ghi đè case(s) đã có bước bấm.</td>
+              <td><code>e2e/waitlist.spec.js</code> (40 cases)<br><code>vong-t02-t34/e2e-execution-report.md</code> · 40 pass / 0 fail</td>
+              <td><span class="badge hitl">HITL</span> Phân lối, tick verify<br><span class="badge hotl">HOTL</span> Chạy lại suite</td>
+            </tr>
+            <tr>
+              <td>D3–D4<br><span class="small">Phân tích &amp; Chốt</span></td>
+              <td>D3: <code>test-execution-report.md</code>, <code>01-requirements/</code>, <code>handoff.md</code>. D4 thêm <code>qa-context.md</code>, <code>test-analysis-report.md</code>. Báo cáo e2e chốt sau, chưa được lấy.</td>
+              <td>D3 và D4 đã chốt trước khi có D6: 0 defect trên <code>npm test</code>, mức sẵn sàng kèm rủi ro đã biết. Chưa cộng 40 cases e2e.</td>
+              <td><code>04-quality/test-analysis-report.md</code><br><code>04-quality/qa-assessment.md</code></td>
+              <td><span class="badge hitl">HITL</span> Chốt «Sẵn sàng với rủi ro đã biết».</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="slide-footer">
+        <span>Phần 2 · Phân rã Step-by-Step: Phase C &amp; Phase D</span>
+        <span class="page-num">06 / 10</span>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SLIDE 7: PHẦN 3 — PHÂN ĐỊNH HITL VS HOTL
+         ========================================================= -->
+    <section class="slide" data-title="Human Oversight: HITL vs HOTL">
+      <div class="slide-header">
+        <div class="kicker">Phần 3 · Human Oversight &amp; AI Governance</div>
+        <h2>Phân định ranh giới HITL và HOTL dựa trên mức rủi ro và khả năng khôi phục</h2>
+        <p class="subtitle">
+          Từ phân tích tại <code>WB-1</code> (<code>04-future-state-workflow.md</code>), chỉ các tác vụ đảo ngược được và có cơ chế kiểm tra độc lập mới được chuyển sang <strong>HOTL</strong>; toàn bộ quyết định nghiệp vụ, kiến trúc và bàn giao được giữ ở <strong>HITL</strong>.
+        </p>
+      </div>
+
+      <div class="slide-body">
+        <!-- Visual strip of phases -->
+        <div class="card soft" style="padding:12px 16px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:9px;">
+            <span style="font-size:11.5px; font-weight:700; color:var(--ink); text-transform:uppercase; letter-spacing:0.05em;">Bản đồ mức giám sát trên 24 bước (A1 → D4, thêm D6)</span>
+            <div style="display:flex; gap:14px; font-size:11.5px;">
+              <span><span class="badge hitl">HITL</span> Con người duyệt trước khi dùng</span>
+              <span><span class="badge hotl">HOTL</span> AI tự chạy · Người giám sát &amp; can thiệp khi cảnh báo</span>
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:10px;">
+            <div style="background:#fff; border:1px solid var(--border); border-radius:6px; padding:8px 10px;">
+              <div class="small" style="font-weight:600; color:var(--ink); margin-bottom:5px;">Phase A · Yêu cầu</div>
+              <div style="display:flex; gap:4px; flex-wrap:wrap;">
+                <span class="badge hitl">A1</span><span class="badge hitl">A2</span><span class="badge hitl">A3</span><span class="badge hitl">A4</span><span class="badge hitl">A5</span><span class="badge hitl">A6</span>
+              </div>
+            </div>
+            <div style="background:#fff; border:1px solid var(--border); border-radius:6px; padding:8px 10px;">
+              <div class="small" style="font-weight:600; color:var(--ink); margin-bottom:5px;">Phase B · Thiết kế</div>
+              <div style="display:flex; gap:4px; flex-wrap:wrap;">
+                <span class="badge hitl">B1</span><span class="badge hitl">B2</span><span class="badge hitl">B3</span><span class="badge hitl">B4</span><span class="badge hitl">B5</span><span class="badge hitl">B6</span>
+              </div>
+            </div>
+            <div style="background:#fff; border:1px solid var(--border); border-radius:6px; padding:8px 10px;">
+              <div class="small" style="font-weight:600; color:var(--ink); margin-bottom:5px;">Phase C · Triển Khai</div>
+              <div style="display:flex; gap:4px; flex-wrap:wrap;">
+                <span class="badge hitl">C1</span><span class="badge hitl">C2</span><span class="badge hitl">C3</span><span class="badge hotl">C4*</span><span class="badge hotl">C5*</span><span class="badge hitl">C6</span><span class="badge hitl">C7</span>
+              </div>
+            </div>
+            <div style="background:#fff; border:1px solid var(--border); border-radius:6px; padding:8px 10px;">
+              <div class="small" style="font-weight:600; color:var(--ink); margin-bottom:5px;">Phase D · Kiểm thử</div>
+              <div style="display:flex; gap:4px; flex-wrap:wrap;">
+                <span class="badge hitl">D1</span><span class="badge hotl">D2*</span><span class="badge hotl">D6*</span><span class="badge hitl">D3</span><span class="badge hitl">D4</span>
+              </div>
+            </div>
+          </div>
+          <p class="small" style="margin-top:7px;">
+            * Ghi chú: Tại <code>C4</code>, <code>D2</code> và <code>D6</code>, việc thiết kế case(s) mới vẫn là <strong>HITL</strong> để mỗi case(s) trỏ về một AC. Sau khi case(s) đã duyệt, chạy lại <code>npm test</code>, <code>npm run lint</code> hoặc <code>npm run test:e2e</code> chuyển sang <strong>HOTL</strong>. Sinh lại D6 không ghi đè case(s) đã có bước bấm. Tại <code>C5</code>, AI gắn cảnh báo tự động (HOTL), còn quyết định chấp nhận sửa thuộc về kỹ sư (HITL).
+          </p>
+        </div>
+
+        <div class="grid cols-2" style="flex:1;">
+          <div class="card accent-navy" style="display:flex; flex-direction:column; gap:8px;">
+            <h3>3 Hoạt động bắt buộc giữ ở Human-in-the-Loop (HITL)</h3>
+            <ul class="list">
+              <li><strong>Chốt quy tắc nghiệp vụ &amp; Acceptance Criteria (Phase A):</strong> AI chỉ đặt câu hỏi và soạn bản nháp. Con người quyết định ngưỡng 30 phút, hạn 15 phút, thứ tự ưu tiên và cách xử lý xung đột lịch vì thông tin này không tồn tại trong codebase.</li>
+              <li><strong>Phê duyệt kiến trúc &amp; thay đổi chạm luồng lõi (Phase B):</strong> Mọi thiết kế đụng schema, <code>slots.status</code>, giao dịch đặt/hủy hoặc 16 endpoint hiện có đều phải qua Gate duyệt kiến trúc trước khi mở Phase C.</li>
+              <li><strong>Review mã nguồn, đóng bug và duyệt bàn giao (Phase C–D):</strong> Kỹ sư đọc toàn bộ diff, xác nhận bằng chứng test tại <code>handoff.md</code> và quyết định mức sẵn sàng tại <code>qa-assessment.md</code> thay vì tin vào trạng thái «xanh» đơn lẻ.</li>
+            </ul>
+          </div>
+
+          <div class="card accent-slate" style="display:flex; flex-direction:column; gap:8px;">
+            <h3>3 Hoạt động chuyển sang Human-on-the-Loop (HOTL)</h3>
+            <ul class="list">
+              <li><strong>Thực thi hồi quy tự động (<code>npm test</code>, <code>npm run test:e2e</code> &amp; <code>npm run lint</code>):</strong> Chạy trên cùng DB bài tập sau mỗi lượt chỉnh sửa; kỹ sư chỉ can thiệp khi kết quả đỏ hoặc lệnh trỏ nhầm môi trường. <code>@playwright/test</code> chỉ là devDependency.</li>
+              <li><strong>Quét cảnh báo review theo 8 nguyên tắc cố định:</strong> AI tự động rà soát SQL nối chuỗi, thay đổi <code>slots.status</code> ngoài giao dịch, rò rỉ câu lỗi PostgreSQL hoặc đề xuất thêm dependency trái ADR.</li>
+              <li><strong>Sinh bản nháp cấu trúc từ Spec đã khóa:</strong> AI tự động tạo boilerplate repository, route, nhật ký <code>coding-log.md</code> và bảng mô tả trường dữ liệu trực tiếp từ <code>api.md</code> và <code>blueprint.md</code> đã chốt.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card soft" style="padding:10px 16px; display:flex; align-items:center; gap:18px;">
+          <div style="font-size:12px; font-weight:700; color:var(--navy); white-space:nowrap;">3 Điều kiện nâng HITL → HOTL (WB-1):</div>
+          <div class="small" style="color:var(--ink-2);">
+            <strong>(1) Rủi ro thấp</strong> (không đổi luật khám, không sửa hợp đồng 16 API cũ) ·
+            <strong>(2) Khôi phục được</strong> bằng cách đã kiểm chứng ·
+            <strong>(3) Kiểm soát chất lượng độc lập</strong> (test truy về AC do người duyệt, không để AI sinh mã tự chấm mình).
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>Phần 3 · Vai trò của Con người (HITL vs HOTL)</span>
+        <span class="page-num">07 / 10</span>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SLIDE 8: PHẦN 3 — CÁC QUYẾT ĐỊNH KỸ THUẬT CON NGƯỜI CAN THIỆP
+         ========================================================= -->
+    <section class="slide" data-title="Quyết định Kỹ thuật Con người Can thiệp">
+      <div class="slide-header">
+        <div class="kicker">Phần 3 · Key Human Interventions</div>
+        <h2>Bốn quyết định kỹ thuật trọng yếu mà con người đã can thiệp và điều chỉnh hướng đi của AI</h2>
+        <p class="subtitle">
+          Các can thiệp dưới đây được ghi vết trực tiếp trong <code>requirement-review.md</code>, <code>decision.md</code>, <code>security-reliability-review.md</code> và <code>T01/review-report.md</code>, giúp ngăn lỗi hồi quy và sai lệch thiết kế.
+        </p>
+      </div>
+
+      <div class="slide-body">
+        <div class="grid cols-2" style="flex:1; gap:14px;">
+          <div class="card accent-navy" style="display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <h3 style="margin:0;">1. Đảo khuyến nghị kiến trúc từ PA1 sang PA2</h3>
+                <span class="badge hitl">Bước B3 · decision.md</span>
+              </div>
+              <p>
+                Ở lượt đánh giá đầu, AI khuyến nghị Phương án 1 (nhét logic chọn người vào <code>cancelAppointment</code>, đạt 390 điểm so với 375 của PA2). Sau lượt phản biện độc lập chỉ ra nguy cơ lỗi giao dịch thứ hai làm đổi mã HTTP của <code>HT-API-16</code> và ảnh hưởng 14 test cũ, kỹ sư đã bác khuyến nghị này và chốt <strong>Phương án 2</strong> (<code>waitlistService</code> độc lập).
+              </p>
+            </div>
+            <p class="small" style="margin-top:8px; padding-top:7px; border-top:1px solid var(--border);">
+              <strong>Hệ quả tích cực:</strong> Thân <code>cancelAppointment</code>, <code>bookAppointment</code>, <code>createSlot</code> và <code>updateSlot</code> giữ nguyên 100%; dễ gỡ bỏ hoặc retry route kích hoạt độc lập.
+            </p>
+          </div>
+
+          <div class="card accent-slate" style="display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <h3 style="margin:0;">2. Chặn việc thêm Background Worker &amp; khóa giờ UTC+7</h3>
+                <span class="badge hitl">Bước A5 · RV03 &amp; RV12</span>
+              </div>
+              <p>
+                Thay vì để AI thêm <code>setInterval</code>, cron hoặc hàng đợi ngoài (vi phạm Nguyên tắc II và bối cảnh đơn tiến trình), con người chốt cơ chế kiểm tra quá hạn đồng bộ ngay trong 5 request đụng đề xuất (<code>WL-BR-19</code>). Đồng thời xử lý <code>HT-GAP-23</code> bằng quy ước: cột ngày/giờ slot là giờ tường Việt Nam, đổi giờ hệ thống sang UTC+7 khi so mốc 30 phút và hạn 15 phút.
+              </p>
+            </div>
+            <p class="small" style="margin-top:8px; padding-top:7px; border-top:1px solid var(--border);">
+              <strong>Hệ quả tích cực:</strong> Không phát sinh dependency mới; loại trừ sai lệch 7 giờ giữa PostgreSQL chạy UTC và giờ khám thực tế.
+            </p>
+          </div>
+
+          <div class="card accent-warn" style="display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <h3 style="margin:0;">3. Khắc phục lỗ hổng Rollback, Retry &amp; CHECK NULL</h3>
+                <span class="badge hitl">B5 SR01/SR07 · C4 T01</span>
+              </div>
+              <p>
+                Tại B5, con người duyệt hai cơ chế bảo vệ cụ thể: (a) với <code>SR01</code>, khi chấp nhận thua tranh chấp <code>one_active_appointment_per_slot</code>, phải rollback rồi mở giao dịch mới để đóng offer thua sang <code>closed</code> (tránh bị rollback nuốt lệnh đóng); (b) với <code>SR07</code>, view tự retry <code>POST /api/waitlist/activations</code> đúng 1 lần nếu bước kích hoạt lỗi. Ở C4 của <code>T01</code>, test thật bắt được lỗi PostgreSQL bỏ qua <code>CHECK</code> khi <code>closed_reason</code> là <code>NULL</code>, buộc bổ sung <code>IS NOT NULL</code>.
+              </p>
+            </div>
+            <p class="small" style="margin-top:8px; padding-top:7px; border-top:1px solid var(--border);">
+              <strong>Hệ quả tích cực:</strong> Khóa chặt tính nhất quán dữ liệu ở cả tầng ứng dụng và tầng cơ sở dữ liệu PostgreSQL 16.
+            </p>
+          </div>
+
+          <div class="card accent-ok" style="display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <h3 style="margin:0;">4. Chặn Context Drift từ đề bài lệch Codebase</h3>
+                <span class="badge hitl">Bước A1–A6 · HT-GAP</span>
+              </div>
+              <p>
+                Tài liệu case study (<code>WB-2.pdf</code>) mô tả nhiều tính năng không tồn tại trong code như vai Admin, đổi lịch, thông báo SMS/Email và luật cấm đặt 2 lịch trùng giờ (<code>HT-GAP-21</code>, <code>HT-GAP-03</code>). Con người chủ động tách toàn bộ các điểm lệch sang mục <code>L1–L8</code>, cấm AI suy diễn thêm vai hoặc tự ý thay xác thực demo bằng JWT (bảo vệ <code>ADR-002</code>).
+              </p>
+            </div>
+            <p class="small" style="margin-top:8px; padding-top:7px; border-top:1px solid var(--border);">
+              <strong>Hệ quả tích cực:</strong> Giữ phạm vi gọn đúng 11 Must, không tạo chức năng thừa hoặc phá vỡ kịch bản demo hiện hành.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>Phần 3 · Quyết định Kỹ thuật Con người Can thiệp</span>
+        <span class="page-num">08 / 10</span>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SLIDE 9: PHẦN 4 — KẾT QUẢ ĐỐI CHIẾU AC & KIỂM THỬ
+         ========================================================= -->
+    <section class="slide" data-title="Kết quả Đối chiếu AC & Kiểm thử">
+      <div class="slide-header">
+        <div class="kicker">Phần 4 · Outcome &amp; Verification</div>
+        <h2>Đối chiếu Acceptance Criteria: 104 cases tích hợp và 40 cases e2e (0 lỗi hồi quy)</h2>
+        <p class="subtitle">
+          <code>npm test</code> giữ 104/104 trên PostgreSQL 16 (<code>--test-concurrency=1</code>), gồm 14 test cũ. <code>npm run test:e2e</code> thêm 40/40 cases Playwright, một luồng Chromium, cùng <code>DATABASE_URL</code>. <code>npm run lint</code> sạch.
+        </p>
+      </div>
+
+      <div class="slide-body" style="gap:4px;">
+        <div class="grid cols-4" style="flex:none;">
+          <div class="metric-card">
+            <div class="metric-val ok">104 + 40</div>
+            <div class="metric-lbl"><code>npm test</code>: 14 cũ + 22 schema + 68 HTTP. <code>npm run test:e2e</code>: 40 cases bấm trên màn.</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-val ok">14 / 14</div>
+            <div class="metric-lbl">Test cũ (<code>tests/api.test.js</code>) pass 100%, xác nhận không có regression.</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-val">11 / 11</div>
+            <div class="metric-lbl">User Stories Must (<code>US-01..US-11</code>) được triển khai và kiểm chứng.</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-val slate">0 / 0</div>
+            <div class="metric-lbl">Defect mở tại D3 và lỗi ESLint (<code>npm run lint</code> thoát mã 0).</div>
+          </div>
+        </div>
+
+        <div class="grid cols-2" style="flex:1; grid-template-columns: 1.45fr 1fr;">
+          <div class="card" style="padding:10px 12px;">
+            <h3 style="margin-bottom:6px;">Bảng đối chiếu AC theo nhóm chức năng (Toàn bộ Feature Waitlist)</h3>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Nhóm AC</th>
+                  <th>File kiểm thử thực tế</th>
+                  <th>Trạng thái</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>AC-01, 02, 06, 07</td>
+                  <td><code>waitlist-{patient,staff}-{entry,remove}.test.js</code></td>
+                  <td><span class="badge ok">Pass · Đủ</span></td>
+                </tr>
+                <tr>
+                  <td>AC-03, 08, 09</td>
+                  <td><code>waitlist-{patient-view,priority,staff-view}.test.js</code></td>
+                  <td><span class="badge ok">Pass · Đủ</span></td>
+                </tr>
+                <tr>
+                  <td>AC-04, AC-05</td>
+                  <td><code>waitlist-accept.test.js</code> · <code>waitlist-decline.test.js</code></td>
+                  <td><span class="badge ok">Pass · Đủ</span></td>
+                </tr>
+                <tr>
+                  <td>AC-10 (trừ 10.10, 10.17)</td>
+                  <td><code>waitlist-{first-offer,expiry,no-offer,skip}.test.js</code></td>
+                  <td><span class="badge ok">Pass · Đủ</span></td>
+                </tr>
+                <tr>
+                  <td>AC-11.1 – AC-11.3</td>
+                  <td><code>waitlist-ordinary-slot.test.js</code></td>
+                  <td><span class="badge ok">Pass · Đủ</span></td>
+                </tr>
+                <tr>
+                  <td>Schema &amp; Concurrency</td>
+                  <td><code>waitlist-schema.test.js</code> (4 cases insert song song)</td>
+                  <td><span class="badge ok">Pass · 22 cases</span></td>
+                </tr>
+                <tr>
+                  <td>HT-API-01 – HT-API-16</td>
+                  <td><code>tests/api.test.js</code> (Hồi quy hệ thống cũ)</td>
+                  <td><span class="badge ok">Pass · 14 cases</span></td>
+                </tr>
+                <tr>
+                  <td>AC-10.10 &amp; AC-10.17</td>
+                  <td><code>waitlist-tradeoff.test.js</code> và case(s) D6 của AC-10.17</td>
+                  <td><span class="badge warn">Rủi ro đã biết</span></td>
+                </tr>
+                <tr>
+                  <td>Then nhìn thấy trên màn</td>
+                  <td><code>e2e/waitlist.spec.js</code> (40 cases, US-01..US-11)</td>
+                  <td><span class="badge ok">Pass · 40/40</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div class="card accent-warn" style="flex:1;">
+              <h3>Kết luận D4: Sẵn sàng với rủi ro đã biết</h3>
+              <ul class="list">
+                <li><strong>Đánh đổi <code>AC-10.17</code> / <code>WL-BR-28</code>:</strong> Suất đang có đề xuất <code>open</code> vẫn <code>available</code> và <code>HT-API-12</code> vẫn trả 201. Case(s) HTTP và case(s) e2e đều khóa đúng đánh đổi này: người khác vẫn bấm được «Giữ chỗ», đề xuất không đóng.</li>
+                <li><strong><code>AC-10.10</code> không lên trình duyệt:</strong> Form chỉ có trực tiếp và online. Ràng buộc <code>CHECK</code> của DB cũng chặn giá trị lạ trước tầng ứng dụng. Case(s) này giữ ở bộ <code>npm test</code>.</li>
+                <li><strong>D6 phân ba lối:</strong> 40 Then nhìn thấy trên màn thì bấm (gồm Gỡ, Chấp nhận, Từ chối). Đồng thời, đúng một thời điểm hết hạn, và payload form không tạo được thì giữ test cũ. <code>US-12</code>…<code>US-16</code> bỏ qua.</li>
+              </ul>
+            </div>
+
+            <div class="card soft">
+              <h3>Khuyến nghị duy trì hồi quy</h3>
+              <p>Giữ <code>--test-concurrency=1</code> cho <code>npm test</code> và một luồng cho <code>npm run test:e2e</code>. Hai lệnh dùng cùng DB bài tập; mỗi case(s) e2e reset dữ liệu trước khi bấm. Báo cáo D6 đã <code>Đã chốt</code>; lượt D3 kế tính 40 cases này vào bằng chứng.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>Phần 4 · Kết quả Đối chiếu AC &amp; Tình trạng Kiểm thử</span>
+        <span class="page-num">09 / 10</span>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SLIDE 10: PHẦN 4 — BÀI HỌC RÚT RA (KEY TAKEAWAYS)
+         ========================================================= -->
+    <section class="slide" data-title="Bài học Rút ra (Key Takeaways)">
+      <div class="slide-header">
+        <div class="kicker">Phần 4 · Key Takeaways</div>
+        <h2>Bài học thực chứng khi áp dụng Spec-Driven Development &amp; AI cho các feature tiếp theo</h2>
+        <p class="subtitle">
+          Bốn nguyên tắc vận hành đã chứng minh hiệu quả thực tế trong quá trình hoàn thiện Waitlist và có thể tái sử dụng trực tiếp cho các tính năng tiếp theo của MedBook (như <code>US-12..US-16</code> hoặc các module mới).
+        </p>
+      </div>
+
+      <div class="slide-body">
+        <div class="grid cols-2" style="flex:1; gap:14px;">
+          <div class="card accent-navy">
+            <h3>1. Khóa Spec bằng trạng thái và tách nhỏ task để triệt tiêu Context Drift</h3>
+            <p style="margin-bottom:8px;">
+              Việc yêu cầu mọi artifact phải qua Gate người ký <code>Trạng thái: Đã chốt</code> và tách 11 Must thành 34 task độc lập giúp AI luôn nhận ngữ cảnh gọn, đúng phạm vi của từng bước.
+            </p>
+            <p class="small">
+              <strong>Áp dụng tiếp:</strong> Không giao cả feature trong một prompt; luôn lập <code>development-context.md</code> riêng cho từng task và cấm AI tự sửa file đã chốt.
+            </p>
+          </div>
+
+          <div class="card accent-slate">
+            <h3>2. Tách lượt phản biện độc lập trước khi chốt quyết định kiến trúc</h3>
+            <p style="margin-bottom:8px;">
+              Tại bước <code>B3</code>, chính lượt review độc lập thứ hai đã chỉ ra các giả định ẩn trong bảng điểm lượt 1 (PA1 đạt 390 điểm nhưng đặt rủi ro trực tiếp lên đường trả response của <code>HT-API-16</code>), giúp kỹ sư có đủ căn cứ chọn PA2 an toàn hơn.
+            </p>
+            <p class="small">
+              <strong>Áp dụng tiếp:</strong> Mọi thiết kế có nhiều phương án nên chạy 2 prompt tách biệt: một lượt chấm điểm và một lượt phản biện không được sửa điểm gốc.
+            </p>
+          </div>
+
+          <div class="card accent-ok">
+            <h3>3. Kiểm thử phải truy về AC và chạy trên hạ tầng thật, không tin bản nháp</h3>
+            <p style="margin-bottom:8px;">
+              Các lỗi quan trọng nhất (như hành vi <code>CHECK</code> với giá trị <code>NULL</code> ở <code>T01</code> hay tranh chấp đồng thời ở <code>SR01</code>) chỉ lộ ra khi chạy test trên PostgreSQL 16. Then nhìn thấy trên màn thì kiểm bằng Playwright; ràng buộc dữ liệu và hai thao tác cùng lúc vẫn nằm ở <code>npm test</code>.
+            </p>
+            <p class="small">
+              <strong>Áp dụng tiếp:</strong> Mỗi case(s) gắn mã AC. Không thay bộ test đã có ở C4 và D2 bằng case(s) e2e. Sinh lại D6 chỉ cập nhật case(s) còn chưa có bước bấm.
+            </p>
+          </div>
+
+          <div class="card accent-warn">
+            <h3>4. Ranh giới HITL / HOTL rõ ràng giúp tăng tốc độ mà không mất kiểm soát</h3>
+            <p style="margin-bottom:8px;">
+              AI sinh nhanh 818 dòng service, 376 dòng repository và 16 file test khi đặc tả đã khóa, trong khi con người tập trung toàn lực vào 3 Gates quyết định: luật nghiệp vụ, ranh giới kiến trúc và bằng chứng bàn giao QA.
+            </p>
+            <p class="small">
+              <strong>Áp dụng tiếp:</strong> D6 của <code>US-01</code>…<code>US-11</code> đã có 40 cases và đã <code>Đã chốt</code>. Chạy lại suite là HOTL. <code>US-12</code>…<code>US-16</code> và Phase E vẫn để vòng sau.
+            </p>
+          </div>
+        </div>
+
+        <div class="card soft" style="padding:12px 18px; display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <strong style="font-size:13px; color:var(--navy);">Hướng đi tiếp theo trên MedBook:</strong>
+            <span style="font-size:12.8px; color:var(--ink-2); margin-left:6px;">
+              (1) D6 đã <code>Đã chốt</code>; D3 tính 40 cases e2e vào bằng chứng ·
+              (2) Đưa <code>US-12</code> và <code>US-16</code> (Should) vào vòng lặp SDD kế tiếp ·
+              (3) Mở Phase E (Retrospective &amp; Governance) trong <code>specs/process/quy-trinh.md</code>.
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>Phần 4 · Bài học Rút ra &amp; Hướng đi tiếp theo</span>
+        <span class="page-num">10 / 10</span>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<!-- Navigation Controls -->
+<div id="controls" aria-label="Điều khiển slide">
+  <button id="btn-prev" type="button" title="Slide trước (←)">← Trước</button>
+  <span class="counter" id="slide-counter">1 / 10</span>
+  <button id="btn-next" type="button" title="Slide tiếp theo (→)">Tiếp →</button>
+</div>
+
+<script>
+  (function () {
+    const deck = document.getElementById("deck");
+    const slides = Array.from(document.querySelectorAll(".slide"));
+    const prevBtn = document.getElementById("btn-prev");
+    const nextBtn = document.getElementById("btn-next");
+    const counter = document.getElementById("slide-counter");
+    const progress = document.getElementById("progress-bar");
+    const total = slides.length;
+    let current = 0;
+
+    function fitDeck() {
+      const pad = 28;
+      const vw = Math.max(window.innerWidth - pad, 320);
+      const vh = Math.max(window.innerHeight - pad, 240);
+      const scale = Math.min(vw / 1280, vh / 720, 1.35);
+      deck.style.transform = "scale(" + scale.toFixed(4) + ")";
+    }
+
+    function showSlide(index) {
+      current = Math.max(0, Math.min(total - 1, index));
+      slides.forEach((s, i) => s.classList.toggle("active", i === current));
+      counter.textContent = (current + 1) + " / " + total;
+      prevBtn.disabled = current === 0;
+      nextBtn.disabled = current === total - 1;
+      progress.style.width = (((current + 1) / total) * 100).toFixed(2) + "%";
+      if (history.replaceState) {
+        history.replaceState(null, "", "#slide-" + (current + 1));
+      }
+    }
+
+    prevBtn.addEventListener("click", () => showSlide(current - 1));
+    nextBtn.addEventListener("click", () => showSlide(current + 1));
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") {
+        e.preventDefault();
+        showSlide(current + 1);
+      } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
+        e.preventDefault();
+        showSlide(current - 1);
+      } else if (e.key === "Home") {
+        e.preventDefault();
+        showSlide(0);
+      } else if (e.key === "End") {
+        e.preventDefault();
+        showSlide(total - 1);
+      }
+    });
+
+    window.addEventListener("resize", fitDeck);
+
+    // Initialize from URL hash if present
+    const hashMatch = window.location.hash.match(/^#slide-(\d+)$/);
+    const startIndex = hashMatch ? parseInt(hashMatch[1], 10) - 1 : 0;
+    fitDeck();
+    showSlide(isNaN(startIndex) ? 0 : startIndex);
+  })();
+</script>
+</body>
+</html>
